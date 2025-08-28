@@ -1,0 +1,37 @@
+Choose the correct record syntax
+public record Author<T>(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+ 
+   public static <T> void print(T t) {
+       System.out.println(t);
+   }
+}
+
+
+public record T Author(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+}
+
+
+public record <T> Author(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+}
+
+
+public record Author(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+}
+
+

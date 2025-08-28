@@ -1,0 +1,489 @@
+Given the code fragments, select all the statements that are true for it.
+
+public class Book {
+   List<Number> findImportantPages(char... interest) {
+       return Collections.emptyList();
+   }
+}
+class SocialBook extends Book {
+   @Override
+   LinkedList<Integer> findImportantPages(CharSequence... interest) {
+       return new LinkedList<>(super.findImportantPages()); // Line 1
+   }
+}
+class MathsBook extends Book {
+   @Override
+   ArrayList<Number> findImportantPages(char... interest) {
+       return new ArrayList<>(Arrays.asList(1, 2)); //Line 2
+   }
+}
+class ScienceBook extends Book {
+   @Override
+   ArrayList<Number> findImportantPages(char[] interest) {
+       return new ArrayList<>(Arrays.asList(2, 2));
+   }
+   ArrayList<? extends Integer> findImportantPages(char... interest) {
+       return new ArrayList<>();
+   }
+}
+
+a. findImportantPages() methods of ScienceBook are correctly overloaded
+b. findImportantPages() of  SocialBook correctly overrides its parent.
+c. Line 1 produces a compile time error.
+d. findImportantPages()  of  MathsBook correctly overrides its parent.
+
+
+
+
+
+Select all the statements that are true for the given code fragment. 
+public record Employee<T, U> (T name, U birthday) implements Comparable {
+   String info = String.valueOf(name) + String.valueOf(birthday);
+   static int count = 0;
+ 
+   static {
+       count++;
+   }
+ 
+   public Employee(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+   private static <? extends U> int calculateAge (U birthday) {
+       return 2022 - (Integer) birthday;
+   }
+ 
+   private CharSequence nameToUpperCase() {
+       return name.toString().toUpperCase();
+   }
+ 
+   @Override
+   public int compareTo(Object o) {
+       return 0;
+   }
+}
+
+
+a. nameToUpperCase() will compile
+b. The static initializer must be omitted for the code to compile.
+c. calculateAge() will not compile.
+d. The field ‘info’ will not compile
+e. The record Employee cannot implement an interface.
+f. The record constructor will compile with no issues.
+g. The field ‘count’ will not compile.
+
+
+
+
+
+
+
+Select all the correct Collectors.groupingBy() implementations for the given code fragment.
+
+public class WareHouse {
+ 
+   record Order(int price, String name) {
+   }
+   public static void main(String[] args) {
+       Order order1 = new Order(100, "order1");
+       Order order2 = new Order(110, "order2");
+       Order order3 = new Order(115, "order3");
+       Order order4 = new Order(110, null);
+   }
+}
+
+
+Map<Integer, ?> w = Stream.of(order1, order2, order3, order4)
+       .collect(
+               Collectors.groupingBy(Order::price, TreeMap::new, HashSet::new)
+       );
+
+
+
+var x = Stream.of(order1, order2, order3, order4)
+       .collect(
+               Collectors.groupingBy(Order::price)
+       );
+
+
+var y = Stream.of(order1, order2, order3, order4)
+       .collect(
+               Collectors.groupingBy(Order::name)
+       );
+
+
+
+Map<?, ?> z = Stream.of(order1, order2, order3,   order4)
+       .collect(
+               Collectors.groupingBy(Order::price, Collectors.toSet())
+       ); 
+
+
+
+
+
+
+Select the order of the functions that will compile with no error.
+
+Stream.of(Stream.of(1,2,3), Stream.empty())
+       
+A: .flatMap(integerStream -> integerStream)
+B: .distinct()
+C: .mapToInt(x -> (int) x)
+D: .peek(x ->System.out.println(x))
+E: .map(x -> x)
+F: .limit(Integer.MAX_VALUE)
+G: .filter(x -> x < Integer.MAX_VALUE)
+H: .filter(x -> x > Integer.MAX_VALUE)
+I: .count();
+
+
+a. A, E, D
+b. A, F, G, C, H, D, E, B, I
+c. A, C, G, H, F, B, D, I
+d. A, B, I, D
+
+
+
+
+
+
+
+Select all the statements that are true for the given code fragment.
+
+public static void main(String[] args) {
+   List<Integer> list1 = Arrays.asList(2, 3,4, 1, 4, 4);
+   Collections.sort(list1);
+ 
+   var index1 = Collections.binarySearch(list1, 1,  null); // Line 1
+   Collections.reverse(list1);
+ 
+   var index2 = Collections.binarySearch(list1, 1);
+   var index3 = Collections.binarySearch(list1, 4);
+   System.out.println(index3); // any
+ 
+   var index4 = Collections.binarySearch(list1, null);
+}
+
+a. The value of index1 is 0.
+b. The value of index3 can be any sorted indices of ‘4’ in the list
+c. The value of index2 is undefined
+d. The value of index3 will be the first occurrence of ‘4’ in the list.
+e. Line 1 throws a null pointer exception.
+f. The value of index2 is 5.
+
+
+
+
+Select all the statements that are true for the given code below.
+
+public static void main(String[] args) {
+   List<String> list1 = new ArrayList<>();
+   list1.add("@Abc");
+   list1.add("Abc");
+   list1.add("1Abc");
+   list1.add("abc");
+ 
+   List<String> list2 = new ArrayList<>();
+ 
+   TreeSet<String> treeSet = new TreeSet<>(list1);
+   Set<String> set1 = Set.of(list1.get(0), list1.get(1), list1.get(2), list1.get(3));
+   Set<String> set2 = Set.of(list1.get(3), list1.get(1), list1.get(0), list1.get(2));
+ 
+   Collections.sort(list1);
+ 
+   System.out.print(list1.equals(list2) + "-");
+   System.out.print(set2.equals(set1) + "-");
+   System.out.print(treeSet.equals(set1)  + "-");
+   System.out.print(list1.equals(treeSet) + "-");
+}
+
+
+a. The code outputs false-false-true-false-
+b. set1 and set2 are modifiable sets.
+c. The code outputs false-true-true-false- 
+d. list2 is immutable.
+e. The order of the values in the treeSet is the same as the order of the values in the sorted list1.
+
+
+
+
+
+
+
+The code fragment represents a double ended queue. Select which lines must be removed to transform it to a stack.
+
+public static void main(String[] args) {
+   Deque<Integer> queue = new ArrayDeque<>(); //use as stack
+   queue.push(1); // Line 1
+   queue.offer(2); // Line 2
+   queue.add(3); // Line 3
+   queue.addAll(List.of(4, 5, 6)); // Line 4
+   queue.poll(); // Line 5
+   queue.remove(); // Line 6
+   queue.pop(); // Line 7
+}
+
+a. line 1
+b. Line 6
+c. Line 2 
+d. Line 3 
+e. Line 4 
+f. Line 7
+
+
+
+
+
+Select all the lines that do not compile for the given code fragment. Assume all the classes/interface are declared in the same java file Building.java
+
+public class Building implements House {
+ 
+}
+ 
+interface House{
+}
+ 
+class Office extends Building {
+}
+ 
+class Mall extends Building {
+   public static void print1(List<?> list) {}
+   public static void print2(List<Object> list) {}
+   public static void print3(List<? extends House> list) {}
+   public static void print4(List<? super Mall> list) {}
+ 
+   public static void main(String[] args) {
+       List<?> list = new ArrayList<>();
+       List<Building> buildings = new ArrayList<>();
+       List<Mall> malls = new ArrayList<>();
+       List<? super House> houses = new LinkedList<House>();
+       List<? extends House> houses2 = new ArrayList<>();
+ 
+       list.addAll(buildings); // Line 1
+       houses.addAll(new ArrayList<Office>()); // Line 2
+       houses2.addAll(new ArrayList<Office>()); // Line 3
+       print1(buildings); // Line 4
+       print2(malls); // Line 5
+       print3(malls); // Line 6
+       print4(buildings); // Line 7
+   }
+}
+
+
+a. line 5
+b. Line 6
+c. Line 7
+d. Line 2
+e. Line 4
+f. Line 1
+g. Line 3
+
+
+
+
+
+Select all the statements that are true for the given code fragment.
+class Shop {
+   record Item(String name, int price){ }
+ 
+   public static void main(String[] args) {
+       Item item1 = new Item("item1", 1);
+       Item item2 = new Item("item@2", 1);
+       Item item3 = new Item("Item@2", 10);
+ 
+       LinkedList list = new LinkedList();
+       list.add(item1);
+       list.add(item2);
+       list.add(item3);
+ 
+var index1 = Collections.binarySearch(list, item2, Comparator.comparing(Item::name).thenComparing(Item::price).reversed());
+list.add(new Item("@!", 2));
+ 
+Collections.sort(list, Comparator.comparing(Item::name).thenComparing(Item::price)); // Line 1
+var index2 = Collections.binarySearch(list, item1, Comparator.comparing(Item::name).thenComparing(Item::price).reversed()); // Line 2
+Collections.sort(list); // Line 3
+ 
+var treeset = new TreeSet<Item>();
+treeset.add(item2); // Line 4
+ 
+ 
+   }
+}
+
+
+a. The value of index1 is 2.
+b. Line 4 compiles and runs without any error.
+c. The value of index2 is undefined
+d. Line 3 produces a compile time error.
+
+
+
+
+
+
+
+Select all the options that can be replaced in the blank line in line 1 without casing any compile-time error.
+
+class Problem {
+   public void solve() {
+       System.out.println("solved");
+   }
+   public static void main(String[] args) {
+       List<Problem> list = Arrays.asList(new Problem(), new Problem());
+       list.forEach(___________);// Line 1
+   }
+}
+
+a. p -> Problem::solve
+b. p -> p.solve();
+c. var p -> p.solve();
+d. Problem::solve 
+e. p -> {return p.solve();}
+f. (var p) -> p.solve()
+
+
+
+
+
+
+Select all the true statements.
+a. The underlying datastructrue of a LinkedHashSet is a hash set and linked lists. (ans)
+b. A Deque can be used as a stack
+c. Searching is easier in Lists than in Sets.
+d. A linked list is used when one has to read or access the data more and an array list is used when one has to manipulate the data more.
+e. The underlying implementation of a set is a hashtable.
+
+
+
+
+
+
+Line 1 of the given code fragment produces a compile-time error stating “Unhandled exception” for SQLException. Select all the options that can be replaced in line 1 to make the code compile:
+
+public class Main {
+   public static List<String> exceptionalMethod() throws SQLException {
+       throw new SQLException();
+   }
+   private static List<String> wrapper() {
+       try {
+           return Main.exceptionalMethod();
+       } catch (SQLException e) {
+           throw new RuntimeException(e);
+       }
+   }
+   public static void main(String[] args) {
+       Supplier x = Main::exceptionalMethod; // Line 1
+   }
+}
+
+a. Supplier x = () -> exceptionalMethod()
+b. Supplier x = Main::wrapper; 
+c. Supplier x = () -> Main::wrapper;
+d. () -> Main.wrapper() 
+
+
+
+
+
+
+Select all the statements that are true.
+a. orElse() throws a NoSuchElementException if the Optional is empty. 
+b. forEach() applied for infinite streams does not terminate
+c. allMatch() method of a Stream returns an Optional.
+d. forEach() can be called directly on a stream.
+
+
+
+
+
+
+Which of the two declarations don’t compile? 
+
+List<?> list1 = new ArrayList<Work>();
+List<? super SchoolWork> list2 = new ArrayList<Work>();
+List<? extends SchoolWork> list3 = new ArrayList<? extends SchoolWork>();
+List<? extends Work> list4 = new ArrayList<SchoolWork>();
+List<? super Work> list5 = new ArrayList<Object>();
+List<SchoolWork extends Work> list6 = new ArrayList<>();
+
+
+a. list3 
+b. list2
+c. list3
+d. list4
+e. list5
+f. list6
+
+
+
+
+Select all the true statements.
+a. Using a SplitIterator on an infinite stream will cause the code to hang.
+b. peek() only looks at the first argument when working with Queue and Streams.
+c. forEach() is a terminal operation.
+d. sorted() method uses the natural sorting order if no comparator is provided in the argument.
+
+
+
+
+
+
+Select all the statements that are true for the given code fragment.
+
+public static void main(String[] args) {
+   List<Integer> list1 = new ArrayList<>();
+   list1.add(1);
+   list1.add(2);
+   List<Integer> list2 = List.copyOf(list1);
+   List<Integer> list3 = new ArrayList<>(list2);
+   list1.add(5,3); // Line 1
+   list1.add(null); // Line 2
+}
+
+a. Line 1 throws an IndexOutOfBoundsException.
+b. list2 is immutable.
+c. list3 has the same reference as list1.
+d. Line 2 throws a null pointer exception
+e. list2 has the same reference as list1.
+
+
+
+
+
+
+Select all the statements that are true for the given code below.
+
+public class Opt{
+ 
+   public static int print() {
+       System.out.println("printing");
+       return 12;
+   }
+   public static void main(String[] args) {
+       Map<String, ? super Integer> numericalPairs = new HashMap<>();
+       numericalPairs.put("key1", -9);
+       numericalPairs.put("key2", -8);
+       numericalPairs.merge("key"+String.valueOf(2), 4, (v1, v2) -> null);
+       var value1 = Optional.ofNullable(numericalPairs.get("key2")).orElse(print()); // Line 1
+       var value2 = Optional.ofNullable(numericalPairs.get("key2")).orElseGet(() -> print()); // Line 2
+       var value3 = Optional.of(numericalPairs.get("key1")).orElse(print()); // Line 3
+       var value4 = Optional.of(numericalPairs.get("key1")).orElseGet(() -> print()); // Line 4
+       var value5 = Optional.of(numericalPairs.get("key2")).orElse(print()); // Line 5
+   }
+}
+
+a. The code prints “printing” thrice.
+b. The code throws a null pointer exception
+c. The code does not compile.
+d. The value of value1 is 12 and of value 4 is -9. 
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,81 @@
+Select all the options that can be filled in the blanks of line 1 without a compiler error.
+class ExceptionTest {
+    public static void main(String[] args){
+         try {
+              if (1 < 2) {
+                   throw new IOException();
+              }
+         } catch (IOException e) {
+              System.out.println(e.getMessage());
+         } catch (_____________________) { // Line 1
+             System.out.println(“.”);
+         }
+    }
+}
+a. SQLException e
+b. NotSerializableException e
+c. RuntimeException | ArrayIndexOutOfBoundsException e
+d. IllegalArgumentException | ArrayIndexOutOfBoundsException e
+
+
+
+
+What does the following code output or throw?
+public static void main(String[] args){
+   int[] array = new int[]{0, 2};
+   try {
+       array[3] = array[1] / array[0]; // Line 1
+   }catch (ArithmeticException e) {
+      array[1] = Integer.parseInt("1"); // Line 2
+   }
+   System.out.println(array[1]);
+}
+a. Line 1 throws ArrayIndexOutOfBoundsException.
+b. Code outputs 1
+c. Line 3 throws ArrayIndexOutOfBoundsException.
+d. Line 2 throws NumberFormatException.
+
+
+
+
+Select all the true statements.
+a. Checked exceptions are subclasses of Throwable, Exception, Error classes.
+b. Unchecked exceptions are subclasses of RuntimeException and Exception classes 
+c. The ‘throw’ keyword is used in method declarations to state the exception the method throws.
+d. An overridden method may throw lesser exceptions than its superclass counterpart.
+
+
+
+
+
+Select all the true statements for the given code fragment.
+public class RuntimeExceptionTest {
+ 
+   public static void main(String[] args){
+       var reader = new InputStreamReader(InputStream.nullInputStream());
+ 
+       try(var fileReader = new FileReader("abc.txt"); reader) { // Line 1
+           fileReader.read();
+           fileReader.close();
+           System.exit(0);
+           fileReader = (FileReader) reader; // Line 2
+           reader = null; // Line 3
+       } catch (Exception e) {
+           throw RuntimeException(); // Line 4
+       } finally {
+           System.gc();
+       }
+ 
+   }
+}
+a. Variable ‘reader’ is effectively final.
+b. Line 1 produces a compile time error.
+c. Line 2 produces a compile time error.
+d. Line 4 throws a runtime exception.
+
+
+
+
+
+
+

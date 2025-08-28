@@ -1,0 +1,212 @@
+Select all the valid implementations of functional interfaces.
+
+@FunctionalInterface
+interface Interface1 {
+   void print();
+   int hashCode();
+}
+// valid
+
+interface Interface2 {
+   default void print() {
+       System.out.println("printing");
+   }
+   abstract void printAbstract();
+} // valid
+
+@FunctionalInterface
+interface Interface3 {
+   abstract String toString();
+   default void doSomething(){}
+} //Invalid
+
+@FunctionalInterface
+interface Interface4 {
+   int equals();
+   protected boolean equals(Object o);
+}// invalid
+
+@FunctionalInterface
+interface Interface5 extends Interface4{
+   String toString();
+   int hashCode();
+   boolean equals();
+}invalid
+
+a. Interface 1
+b. Interface 3
+c. Interface 4
+d. Interface 2
+
+
+
+
+
+Select all the target types can be replaced in the blanks sequentially? 
+public void function() {
+   ___________ value1 = (string1, string2) -> string1.contains(string2);
+   ___________ value2 = (string1, string2) -> string1.toUpperCase().concat(string2).toLowerCase();
+   ___________ value3 = String::isBlank; 
+}
+a. BiPredicate, BiFunction, Predicate
+b. BiPredicate, BiFunction, Predicate<String> 
+c. BiFunction<String, String, Boolean>, BinaryOperator<String>, Consumer<String>
+d. BiFunction<String, CharSequence>, BiFunction, Predicate<CharSequence>
+
+
+
+
+Select all the true statements
+a. The get() method of Supplier does not take any input.
+b. The single abstract method of Consumer is void apply(T t).
+c. UnaryOperator is a subclass of the Function interface.
+d. he return type of BinaryOperator must be the same as the type of its parameters.
+
+
+
+
+
+
+Select all the statementst that are true
+a. lambdas can be passed as a method argument to a parameter expecting a functional interface instance.
+
+b. lambdas can only access final method parameters.
+
+c. lambdas can only access final method parameters. The ‘and()’ and ‘negate()’ methods of Predicate take a parameter of Predicate. 
+
+d. A constructor references is a method reference that instantiates classes
+
+
+
+Select all statements that are true
+a. Comparator and Comparable belong to java.lang package.
+b. Type erasure makes your code compatible with older versions of Java
+c. Type erasure is the process of enforcing type constraints at run time.
+d. Comparable can be declared as a lambda function as it is a functional interface.
+
+
+
+
+Which of theses is not a functional interface?
+a. Consumer
+b. Supplier
+C. Stream
+d. BinaryOperator<T>
+e. Callable
+
+
+Which two lines in the code will not compile? (choose two)
+class Main {
+   static int count = 0;
+   void main(int a, int c) {
+       c = 5;
+       Predicate<Integer> p1 = (var b, Integer count) -> {
+           count = a; // Line 1
+           System.out.println(count); // Line 2
+           return b.equals(c); // Line 3
+       };
+       Predicate p2 = p1.or((var i, var j, var k) -> { // Line 4
+           i = j = k = count; // Line 5
+           return i == count; // Line 6
+       });
+   }
+   static {
+       count = 5;
+   }
+}
+
+a. Line 1
+b. Line 2
+c. Line 3
+d. Line 4
+e. Line 5
+f. Line 6
+
+
+
+
+
+What is the output of the following code fragment?
+
+public static void main(String[] args) {
+   Supplier<Stream<Long>> w= () -> LongStream.rangeClosed(1, 5).boxed();
+   Consumer<Stream<Long>> x = (stream) -> stream.flatMapToInt(value -> IntStream.of(value.intValue())).count();
+   x.accept(w.get()); // Line 1
+   Function<Stream<Long>, Stream<Byte>> y = (a) -> a.map(value -> value.byteValue());
+   Function<Stream<Byte>, List<Byte>>  z = (a) -> a.skip(3).limit(1).collect(Collectors.toList());
+   var function = y.andThen(z);
+   var result = function.apply(w.get());
+   System.out.println(result);
+}
+a.Code does not compile.
+b. [3]
+c. []
+d. [4]
+e. Code throws an IllegalStateException as stream has already been used in Line 1.
+
+
+
+
+
+Select correct implementations of Method references
+
+WareHouse.java
+interface Company  {
+   boolean hasGoods();
+   boolean doesNotHaveGoods();
+}
+public class WareHouse implements Company {
+   @Override
+   public boolean hasGoods() {
+       return false;
+   }
+   public static void order()  {
+       Company x = new WareHouse()::hasGoods;
+   }
+}
+
+
+
+WareHouse.java
+​​@FunctionalInterface
+interface Company  {
+   StringBuilder hasGoods(String x);
+}
+public class WareHouse{
+   public static void order()  {
+       Company x = StringBuilder::new;
+       System.out.println(x.hasGoods("apple"));
+   }
+}
+
+
+
+Main.java
+
+interface Generator {
+   double generateRandomNumber();
+}
+public class Main {
+   public static void order()  {
+       Generator x = Math::random;
+     System.out.println(x.generateRandomNumber());
+   }
+}
+
+
+@FunctionalInterface
+interface Company  {
+   StringBuilder hasGoods(String x);
+}
+public class WareHouse{
+   public static void order()  {
+       var x = StringBuilder::new StringBuilder("Apple");
+       System.out.println(x.hasGoods("apple"));
+   }
+}
+
+
+
+
+
+

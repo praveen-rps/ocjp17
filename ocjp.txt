@@ -1,0 +1,180 @@
+1. Diff between new and newInstance() methods
+
+2. instanceof vs isInstance()
+
+3. ClassNotFoundException vs NoClassDefFoundExcpetion
+
+
+
+public class Test {
+    public static void main(String[] args) {
+        final int x;
+        x = 10;
+        System.out.println(x);
+    }
+}
+
+Answer: ✅ B. 10
+Explanation:
+
+final variables must be initialized once.
+
+It's valid to assign the value later, as long as it's only once and before use.
+
+
+
+
+public class Test {
+    static int x = 10;
+    
+    public static void main(String[] args) {
+        int x = 5;
+        {
+            int x = 2;
+            System.out.println(x);
+        }
+    }
+}
+Answer: ✅ D. Compilation error
+Explanation:
+
+You cannot redeclare a variable with the same name in the same scope (even inside a block).
+
+int x = 2; inside the block conflicts with int x = 5; in the method.
+
+
+
+public class Main {
+    public static void main(String[] args) {
+        byte b = 10;
+        b = b + 1;
+        System.out.println(b);
+    }
+}
+Answer: ✅ C. Compilation error
+Explanation:
+
+b + 1 results in an int, and assigning int to byte without casting causes a compilation error.
+
+Fix: b = (byte) (b + 1);
+
+
+
+public class Example {
+    public static void main(String[] args) {
+        var list = new ArrayList<>();
+        list.add("A");
+        list.add("B");
+        list = new ArrayList<Integer>(); // Line X
+        System.out.println(list);
+    }
+}
+
+Answer: ✅ B. Compilation error at Line X
+Explanation:
+
+var infers ArrayList<String> at declaration.
+
+At Line X, you try to assign ArrayList<Integer> to a var of type ArrayList<String>.
+
+This is a compile-time type mismatch.
+
+
+
+
+
+public class Main {
+    public static void main(String[] args) {
+        int a = 5;
+        System.out.println(a++ + ++a);
+    }
+}
+Answer: ✅ B. 12
+Explanation:
+
+a++ evaluates to 5 (then a becomes 6)
+
+++a increments a to 7, then evaluates as 7
+
+So: 5 + 7 = 12
+
+
+
+
+Select all the combinations that can be used together to declare methods in an interface.
+a. static, final, abstract
+b. public, default
+c. abstract, default
+d. private, static
+e. public, volatile, abstract
+
+Ans: b and d
+
+Explanation
+The combination of public and default keywords can be used together to declare methods in an interface. Public methods are accessible to all implementing classes, while default methods provide a default implementation that can be overridden.
+
+Explanation
+The combination of private and static keywords can be used together to declare methods in an interface. Private methods in interfaces are used to share common code between default methods, while static methods provide utility methods that do not depend on an instance of the interface.
+
+
+
+class Phone{
+   private String getPhoneNumber() {
+       return "123";
+   }
+   static float getBatteryLife() {
+       return 40.4f;
+   }
+   void printGreeting() {
+       System.out.println("hello");
+   }
+   void printInfo() throws RuntimeException{
+       System.out.println(this);
+   }
+}
+ 
+class Android extends Phone {
+   private int getPhoneNumber() {
+       return 123;
+   }
+   static float getBatteryLife() {
+       return 40.4f;
+   }
+   void printGreeting() {
+       System.out.println("hello");
+   }
+   void printInfo() throws NullPointerException {
+       super.printInfo();
+   }
+}
+
+
+
+
+a. None of these.
+b. getPhoneNumber()
+c. getBatteryLife()
+d. printGreeting()
+e. printInfo()
+
+Ans: d and e
+
+Explanation
+The method 'printGreeting()' in the 'Android' class correctly overrides the method 'printGreeting()' in the 'Phone' class because it has the same method signature and is not marked as final in the parent class.
+
+
+Explanation
+The method 'printInfo()' in the 'Android' class correctly overrides the method 'printInfo()' in the 'Phone' class because it has the same method signature, including the exception thrown, and calls the parent class method using 'super'.
+
+
+Overall explanation
+2 does not override its corresponding method as private methods cannot be overridden.
+
+3 does not override its corresponding method as static methods cannot be overridden.
+
+4 and 5 overrides its corresponding method as it shares the same method declaration with the one defined in the parent class and throws an exception which is a subtype of the specified declaration in the parent class.
+
+
+
+
+

@@ -1,0 +1,156 @@
+Abstrct classes
+---------------
+
+Select all the combinations that can be used together to declare methods in an interface.
+a. static, final, abstract
+b. public, default
+c. abstract, default
+d. private, static
+
+
+
+Select all the true statements.
+a. An abstract class must contain 1 or more abstract methods.
+b. static methods cannot be declared abstract
+c. An abstract class that extends from another abstract class does not need to implement all of the parent’s abstract methods
+d. Abstract classes do not have default no-argument constructors.
+
+
+
+Given the code fragment, select all the true statements. Assume all the classes are in the same package.
+public abstract class Notification {
+   abstract String getType(); // Line 1
+}
+ 
+abstract class SMS extends Notification {
+   protected abstract void getText();
+   private final String getSenderName() {
+       return "John";
+   }
+   public abstract final String displayText();
+}
+ 
+class Phone extends SMS {
+    void getMemory(){
+        super.getText(); // Line 2
+    };
+   @Override
+   String getType() {return null;}
+   @Override
+   protected void getText() {}
+}
+
+
+a. SMS class is invalid as it does not implement the ‘getType()’ method of its parent class Notification.
+b. getSenderName() method of SMS class is invalid as a method cannot be private and final at once.
+c. Line 2 produces a compile time error.
+d. displayText() method is invalid as a method cannot be abstract and final at once.
+
+
+
+Select all the true statements
+a. An interface is a data type in Java.(T)
+b. Java classes cannot implement multiple interfaces.(F)
+c. All interface variables are final. (T)
+d. An interface cannot have private static methods(F)
+
+
+
+
+Given the code fragment, select all the true statements.
+
+public interface Notification {
+   int count; // Line 1
+   String NOTIFICATION_TYPE = "sms"; // Line 2
+   private static void notifyUser(){
+   } // Line 3
+   String getMessage(int messageType); // Line 4
+   void printMessage(int messageNumber){}; // Line 5
+    static default void print() {
+       	System.out.println(count);
+   }
+}
+
+a. Line 1 produces a compile-time error(T)
+b. NOTIFICATION_TYPE is implicitly public.
+c. Line 2 produces a compile time error
+d. Line 3 produces a compile time error
+e. print() method does not compile(T)
+
+
+
+
+Select all the code blocks that result in a compile-time error.
+a. final class Final{}
+b. final interface Interface{}
+c. interface Blue{ void getColor();}
+d. interface Red extends Blue{
+   static void getColor(){}
+}
+
+
+
+Select all the true statements.
+a. Interfaces cannot have private methods
+b. Interfaces cannot have protected methods
+c. Interfaces cannot be marked with private, protected or final.
+d. Interface variables are implicitly marked as private.
+
+
+
+
+Select all the code blocks that can be replaced in the blank line of line 1.
+
+interface Report1
+   default void printReport() {}
+}
+ 
+interface Report2 {
+   default void printReport() {}
+}
+ 
+class Report implements Report1, Report2{
+   _______________ // Line 1
+}
+a. void printReport() {}
+b. public static void printReport() {}
+c. default void printReport() {}
+d. public void printReport() {}
+e. None
+
+
+
+
+
+Select all the code blocks that will compile.
+interface Report {
+   public int getPages(){ return Integer.MAX_VALUE;}
+}
+
+
+interface Report {
+   static default void printReport() {
+       System.out.println("Printing...");
+   }
+}
+
+
+abstract interface Report {
+   default void printReport() {
+       System.out.println("Printing...");
+   }
+}
+
+
+abstract class Report{
+   default void printReport() {
+       System.out.println("Printing...");
+   }
+}
+
+
+
+
+
+
+
