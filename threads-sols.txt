@@ -1,0 +1,608 @@
+Select all the true statements for the given code fragment.
+
+public static void main(String[] args) {
+   Thread thread1 = new Thread(() -> {
+       try {
+           Thread.sleep(1000);
+           new CyclicBarrier(2).await();
+       } catch (InterruptedException | BrokenBarrierException e) {
+           throw new RuntimeException(e);
+       }
+       System.out.println("thread 1 finished!");
+   });
+   thread1.setDaemon(true);
+   thread1.start();
+}
+
+1. Code does not exit.
+2. Code does not compile.
+3. Code throws an exception.
+4. Code outputs “thread 1 finished!”.
+5. Code exits without any output. (Ans)
+
+The thread is a daemon thread which means it runs in the background and does not prevent the code from exiting. So, although the cyclic barrier waits forever as it requires 2 threads to trip it, as the thread is a daemon thread the code exits without any problem.
+
+
+
+
+What does the following code output?   
+
+class Play{}
+class Read{}
+public class EveningActivity {
+   public void play(Play play){System.out.print("playing" + "-");}
+   public void read(Read read) {System.out.print("reading"+"-");}
+   public void routine1(EveningActivity eveningActivity, Play play, Read read) {
+       synchronized (read) {
+           Consumer<EveningActivity> routine1 = (eveningActivity1) -> eveningActivity1.read(read);
+           synchronized (play) {
+               routine1 =  routine1.andThen(eveningActivity1 -> eveningActivity1.play(play));
+               routine1.accept(eveningActivity);
+           }
+       }
+   }
+   public void routine2(EveningActivity eveningActivity, Play play, Read read) {
+       synchronized (play) {
+           Consumer<EveningActivity> routine1 = (eveningActivity1) -> eveningActivity1.play(play);
+           synchronized (read) {
+               routine1 =  routine1.andThen(eveningActivity1 -> eveningActivity1.read(read));
+               routine1.accept(eveningActivity);
+           }
+       }
+   }
+   public static void main(String[] args) {
+       EveningActivity eveningActivity = new EveningActivity();
+       Play play = new Play();
+       Read read = new Read();
+       new Thread(() -> eveningActivity.routine1(eveningActivity, play, read)).start();
+       new Thread(() -> eveningActivity.routine2(eveningActivity, play, read)).run();
+   }
+}
+
+
+1. Code throws an exception.
+2. reading-playing-playing-reading-
+3. Deadlock occurs (ans)
+4. Code does not compile
+
+routine1() locks “read” and waits for “play” resource while routine2() locks “play” and waits for “read” resource creating an endless waiting time which leads to a deadlock. If both threads had used the run() method, then the deadlock wouldn’t occur.
+
+However, the first thread uses the start() method, and hence, both threads are running.
+
+
+
+
+What is the output of the following code? (choice)
+
+public class DS {
+   static AtomicInteger count1 = new AtomicInteger(1);
+   static int count2;
+   static TreeSet<Integer> set2 = new TreeSet<>();
+   static void addToSet(int num){
+       try {
+           Thread.sleep(1);
+       } catch (InterruptedException e) {
+           throw new RuntimeException(e);
+       }
+       synchronized (DS.class) {
+           count2 += 1;
+       }
+       set2.add(count2);
+   }
+   public static void main(String[] args) {
+       ExecutorService es1 = Executors.newFixedThreadPool(10);
+       Set<Integer> set1 = new ConcurrentSkipListSet<>();
+       try {
+           IntStream.range(1, 11)
+                   .forEach(num -> es1.submit(() -> set1.add(count1.getAndIncrement())));
+       } finally {
+           es1.shutdown();
+       }
+       ExecutorService es2 = Executors.newFixedThreadPool(10);
+       try {
+           IntStream.range(1, 11)
+                   .forEach(num -> es2.submit(() -> addToSet(num)));
+       } finally {
+           es2.shutdown();
+       }
+       System.out.println(set1.size() + " " + set2.size());
+   }
+}
+
+1. Code throws an exception.
+2. 10 0
+3. Output cannot be determined. (ans)
+4. Code does not compile.
+5. 10 10
+
+When the line to output the size of the sets is called, some of the threads in the ExecutorService may still be running while some may have already completed. As we do not awaitTermination() or run a Future.get() method, we cannot be sure that all the threads have reached completion. Hence, the output of the code cannot be determined.
+
+
+
+Select all the true statements for the given code fragment.
+
+
+public class Schedule {
+   static AtomicInteger count = new AtomicInteger();
+   public static void main(String[] args) throws InterruptedException {
+       ScheduledExecutorService service
+               = Executors.newSingleThreadScheduledExecutor();
+       Runnable add = () -> {
+           try {
+               count.incrementAndGet();
+               Thread.sleep(1000);
+           } catch (InterruptedException e) {
+               throw new RuntimeException(e);
+           }
+       };
+       for (int i = 0; i < 10; i++) {
+           service.scheduleAtFixedRate(add, 0, 1, TimeUnit.SECONDS);
+       }
+       service.awaitTermination(1, TimeUnit.SECONDS);
+       service.shutdownNow(); // line w
+       Thread.sleep(20000);
+   }
+}
+
+1. The ‘add’ task is created every 1 second. (ans)
+2. The ‘add’ task is created every 2 seconds.
+3. ‘add’ tasks that have not been completed before line w are discarded. (ans)
+4. 10 ‘add’ tasks are run completely before the program exits.
+
+scheduleAtFixedRate() does not wait for the completion of one task before creating another. Hence, 1 is true and 2 is false as the task is created at the specified rate. when the service is shut down in line w, it discards all the running tasks. Hence, 4 is true and 3 is false.
+
+
+
+Assuming that the tasks to retrieve singleton instance from getSingletonInstance() for 10 threads finishes within 2 seconds, select all the possible outcomes for the given code fragment.
+
+class Singleton {
+   private static Singleton singleton;
+   public static Set<Singleton> instances = new HashSet<>();
+   private Singleton() {}
+   public static Singleton getSingletonInstance() {
+       if (singleton == null) { // Line w
+           singleton = new Singleton();
+           instances.add(singleton);
+       }
+       return singleton;
+   }
+}
+ 
+public class MultiThreading {
+   public static void main(String[] args) throws InterruptedException {
+       ExecutorService es = Executors.newFixedThreadPool(5);
+ 
+       try {
+           for(var i = 0; i < 10; i++) {
+               es.submit(() -> Singleton.getSingletonInstance());
+           }
+       } finally {
+           es.shutdown();
+       }
+       es.awaitTermination(2, TimeUnit.SECONDS);
+   }
+}
+
+1. ‘instances’ contains only one element.
+2. Code does not compile.
+3. Code throws an exception.
+4. ‘instances’ can contain more than one element. (ans)
+
+A race condition occurs in line w. So, one possible outcome is that a thread has already completed its task before other threads, and hence, other threads find that the singleton instance has already been created and only one instance element is added to ‘instances’ set.
+
+Another possible outcome is that more than one thread finds that the instance is null and creates new instances and adds them to the set. Hence, 1 and 2 are the correct answers.
+
+
+
+
+Select all the true statements for the given code fragment:
+
+
+public static void main(String[] args) throws InterruptedException {
+   ScheduledExecutorService service
+           = Executors.newSingleThreadScheduledExecutor();
+   Runnable task1 = () -> {
+       try {
+           Thread.sleep(2000);
+       } catch (InterruptedException e) {
+           throw new RuntimeException(e);
+       }
+       System.out.println("task");
+   };
+   for (int i = 0; i < 10; i++) {
+       service.scheduleWithFixedDelay(task1, 0, 1, TimeUnit.SECONDS);
+   }
+   service.awaitTermination(10, TimeUnit.SECONDS);
+   service.shutdown();
+}
+
+1. “task” is printed even after the service is shut down.
+2. “task” is printed every 2 seconds.
+3. “task” is printed every 1 second.
+4. “task” is printed every 3 seconds. (ans)
+
+The initial delay is 0 seconds and the periodic delay is 1 second. When using scheduleWithFixedDelay, a new task is created only after the previous task has been completed. Since one task requires 2 seconds to complete and 1 additional second has to be waited before the creation of a new task, “task” is printed every 3 seconds.
+
+
+
+Given the directory structure for ‘root/test’
+
+|---dirA
+	|---dirB
+		|---link (symbolic link to test directory)
+		|---cyclic.md
+		|---relocation.txt
+
+public static void main(String[] args) throws IOException {
+   String path = "/Users/kaushilarai/Desktop/test/";
+   Files.find(Paths.get(path),
+                   4,
+                   (p, a) -> a.isRegularFile() && !p.startsWith("dirB"),
+                   FileVisitOption.FOLLOW_LINKS)
+                  .forEach(a -> System.out.print(a.getFileName() + " "));
+}
+1. Code outputs only “relocation.txt”
+2. Code outputs “cyclic.md relocation.txt”
+3. Code outputs “cyclic.md relocation.txt”
+4. Code throws an exception (ans)
+
+Code does throw an exception because of the cyclic loop that exists between the link folder to the test folder. So,1 is true. However, the code also outputs before it throws an exception. Since, both cyclic.md and relocation.txt are within the 3rd level, both of them get printed.
+
+In level 4, the cyclic link is detected and hence, the code will throw an exception.
+
+
+
+
+What does the following code output?
+
+public class Var {
+   private static void method() {
+       CyclicBarrier cb = new CyclicBarrier(4, () -> {
+           System.out.println("reached");
+       });
+       try {
+           cb.await();
+       } catch (InterruptedException | BrokenBarrierException e) {
+           throw new RuntimeException(e);
+       }
+   }
+   public static void main(String[] args) {
+       IntStream.range(0,4)
+                       .parallel()
+                               .forEach(num -> new Thread(() -> method()).start());
+   }
+}
+
+
+1. Code produces a deadlock. (ans)
+2. Code exits without any output.
+3. Code outputs “reached”.
+4. Code throws an exception.
+5. Code outputs “reached” twice.
+
+For all the 4 threads produced, method() is called 4 times. Each time a new CyclicBarrier is created that requires 4 threads to pass it before exiting. Hence, the code remains in a deadlock.
+
+
+
+
+What is the output of the following code fragment?
+
+public class Main {
+   private static void printInfo(Lock lock) {
+       lock.lock();
+       try {
+           System.out.print("A");
+       } finally {
+           lock.unlock();
+           System.out.print("B");
+       }
+   }
+ 
+   public static void main(String[] args) {
+       Lock lock = new ReentrantLock();
+       Thread thread1 = new Thread("t1");
+       Thread thread2 = new Thread("t2");
+       Stream.of(thread1, thread2)
+               .forEach(t1 -> {
+                   if (lock.tryLock()) {
+                       thread1.start();
+                   }
+               });
+   }
+}
+
+1. Output cannot be determined.
+2. Code does not compile.
+3. ABAB
+4. Code throws IllegalThreadStateException. (ans)
+
+The lock has been locked twice. Once, using tryLock() and the next time in printInfo() method using lock() method. But the lock has only been unlocked once. Hence, the code throws IllegalThreadStateException.
+
+
+
+Select all the statements that are true regarding the given code fragment.
+
+public class Plant implements Serializable{
+   static Stem stem = new Stem();
+   transient Leaves leaves = new Leaves();
+   Root root = null;
+   {root = new Root();}
+   record Stem(){}
+   record Leaves() {}
+   record Root() {}
+}
+
+1. Plant is not serializable due to its field ‘root’. (ans)
+2. Record Stem can implement Serializable interface. (ans)
+3. Plant is not serializable due to its filed ‘leaves’.
+4. Plant is serializable.
+
+Plant is not serializable. Hence, 1 is false. Records can also implement the Serializable interface making 5 correct. The ‘stem’ field is static and hence will not affect the serialization process. Similarly, ‘leaves’ is transient and also will have no impact on the serialization.
+
+Hence, 2 and 4 are incorrect. 3 is correct as ‘root’ is instantiated in the instance intializer and Root record does not implement Serializable. Hence, Plant cannot be serialized.
+
+
+
+
+Select all the methods that are equivalent to method work1() in the given code fragment. (select)
+
+public class Office {
+   synchronized void work1() {}
+   void work2() {
+       synchronized (this);
+   }
+   void work3() {
+       synchronized (this) {}
+   }
+   void work4() {
+       Lock lock = new ReentrantLock();
+       try {
+           lock.lock();
+       } finally {
+           lock.unlock();
+       }
+   }
+   void work5() {
+       Lock lock = new ReentrantLock();
+       try(lock.lock()) {}
+       finally {
+           lock.unlock();
+       }
+   }
+}
+
+1. work4() (ans)
+2. work5()
+3. work3()(ans)
+4. work2()
+
+work2() does no compile as it is missing the curly braces for the synchronized block. work3() is equivalent to work1() as both are synchronized on the instance. work4() is also equivalent to work1() as the functionality performed by ‘lock’ is the same as synchronized. work5() does not compile as lock.lock() cannot be used in a try with resource statement.
+
+
+
+Select all the statements that are true.
+1. Console class is a singleton class. (ans)
+2. Writer is a marker interface.
+3. Console belongs to the java.lang package.
+4. Byte streams read binary data while Character streams read text data.(ans)
+
+1 is true as JVM only creates one instance of the Console class. 2 is false as Console belongs to the java.io package. 4 is false as Writer is an abstract class.
+
+
+
+
+A code fragment from “Boy.java” is given. A list of boys containing one Boy object is created in main(). Suppose, the list of boys in the main method is serialized to a file and deserialized from it. Select all the statements that are true in the given scenario for the deserialized Boy instance.
+
+class Human implements Serializable {
+   protected String name;
+   protected int age;
+   protected transient String species = "homo sapiens";
+   public Human(String name, int age) {
+       this.name = name;
+       this.age = age;
+   }
+}
+ 
+public class Boy extends Human {
+   int iqPoints = 120;{iqPoints = 100;}
+   public Boy() {
+       super("John", 20);
+   }
+   public Boy(String name, int age) {
+       super(name, age);
+   }
+public static void main(String[] args) throws IOException, ClassNotFoundException {
+   var boys = new ArrayList<Boy>();
+   boys.add(new Boy("Colin", 5));
+}
+ 
+}
+
+
+1. The iqPoints of the deserialized ‘Boy’ instance is 100.(ans)
+2. The iqPoints of the deserialized ‘Boy’ instance is 120.
+3. The species of the deserialized ‘Boy’ instance is ‘homo sapiens’.
+4. The name of the deserialized ‘Boy’ instance is “Colin”. (ans)
+5. The age of the deserialized ‘Boy’ instance is 20.
+
+Boy class can be serialized as it extends Human class which implements Serializable. So, 6 is incorrect. The name of the Boy instance will be Colin and its age will be 5 as specified when creating the instance. The default constructor will not have any impact on the fields. Hence, 1 is correct and 2 is false. The iqPoints field is reassigned in the instance initializer.
+
+Hence, 3 is true and 4 is false. ‘species’ is a transient field and hence, will not be persisted and will have ‘null’ value. Hence, 5 is incorrect.
+
+
+
+
+What does the following code output?
+
+public class Example {
+   private static void work(CyclicBarrier cb) {
+       try {
+           cb.await();
+       } catch (InterruptedException | BrokenBarrierException e) {
+           throw new RuntimeException(e);
+       }
+   }
+   public static void main(String[] args) {
+       CyclicBarrier cb = new CyclicBarrier(10, () -> System.out.print("activated "));
+       LongStream.range(0, 100)
+               .skip(4)
+               .limit(30)
+               .forEach(num -> new Thread(() -> work(cb)).start());
+   }
+}
+
+1. Code does not compile.
+2. activated activated activated (ans)
+3. activated
+4. Code produces a deadlock. 
+
+There are 30 threads and work() gets called thirty times. ‘cb’ requires 10 threads to reach its limit. Once, 10 threads pass through it, it outputs ‘activated’ and gets reused again by the next 10 threads, and so on. This gives ‘activated activated activated’ as the output.
+
+
+
+Select all the true statements.
+1. Serializable interface is a functional interface.
+2. Records can implement Serializable. (ans)
+3. If a file is greater than the memory available, there is no way to read it without triggering OutOfMemoryError.
+4. Serializable interface belongs to the java.lang package.
+
+1 is false as, through streams, we can load the contents of the file lazily and read the contents partially at a time. 2 is true as records can also be serialized and deserialized and hence, can implement Serializable. 3 is false as Serializable interface has no abstract methods and is actually a marker interface. 4 is false as Serializable interface belongs to the java.io package.
+
+
+What does the following code fragment output? (choice)
+
+   public static void main(String[] args) {
+       Lock lock = new ReentrantLock();
+       AtomicInteger i = new AtomicInteger(0);
+       IntStream.range(1, 5)
+               .parallel()
+               .forEach(num -> {
+                       lock.lock();
+                       new Thread(() -> System.out.println(i.incrementAndGet())).start();
+                       lock.unlock();
+               });
+   }
+}
+
+
+1. 1, 4, 3, 2
+2. Code throws an exception
+3. Output cannot be determined.
+4. 1, 2, 3, 4 (ans)
+
+Although, it may seem like we are locking the code and hence, the output should be sequential as in option 2. But, we are only locking the thread creation code. Once the thread is created, we move on to the next iteration without waiting for the thread’s task completion. Hence, we cannot expect a serial output from the code and hence, no output can be concluded.
+
+
+
+Select all the true statements.
+
+1. Using forEachOrdered() method in a parallel stream does not guarantee order.
+2. call() method of Callable interface can also throw a checked exception. (ans)
+3. Calling interrupt() on a thread that is in RUNNABLE state changes its state.
+4. Immutable objects do not require synchronization.(ans)
+
+
+1 is true as the call() method is defined as “V call() throws Exception” and throws an exception if it is unable to compute the result V. 2 is true as immutable objects cannot be modified and hence are thread-safe. Hence, they do not require synchronization. 3 is false as calling interrupt() on a thread in RUNNABLE state does not alter its state. 4 is false as forEachOrdered() method guarantees ordered results from a parallel stream
+
+
+
+
+public class MultiThreads {
+   static void threadsleep() {
+       try {
+           Thread.sleep(2000);
+       } catch (InterruptedException e) {
+           throw new RuntimeException(e);
+       }    }
+ 
+   public static void main(String[] args) {
+       Thread thread1 = new Thread(() -> threadsleep());
+       thread1.start();
+       Thread thread2 = new Thread(() -> {
+           thread1.interrupt();
+           threadsleep();
+       });
+       thread2.start();
+       while (thread1.isInterrupted()) {
+           System.out.println("interrupted");
+       }
+   }
+}
+
+
+1. Code throws an InterruptedException (Correct Answer)
+2. Code does not compile
+3. Output cannot be determined
+4. Code outputs “interrupted” continuously for 2 seconds.
+5. Code does not output “interrupted”.
+
+Overall explanation
+There are two threads ‘thread1’ and ‘thread2’. thread1 is started first and it sleeps for 2 seconds. While it is sleeping, thread2 interrupts it. When a sleeping thread is interrupted, an InterruptedException is thrown. Hence, 1 is true as there is no output as the program stops after the exception is thrown and 5 is also true as it states the correct exception thrown.
+
+
+
+Select all the true statements
+1. A JVM thread performs garbage collection (Correct Answer)
+2. main() is a single system-defined thread.
+3. Garbage collector is a daemon thread. (Correct Answer)
+4. User-defined threads are by default daemon threads.
+
+Overall explanation
+1 is correct as garabage collection is also a thread task that is done in the background by the JVM. 2 is incorrect as main() is a single user-defined thread. 3 is correct as the garbage collector thread does not prevent the program from exiting and runs in the background. 4 is incorrect as user-defined threads are not daemon by default and prevent the program from exiting until they complete their tasks. Reference: https://www.digitalocean.com/community/tutorials/garbage-collection-in-java
+
+
+
+
+What is the value of ‘count’ after this code is run? (choice)
+
+public class MultiThreaded {
+   synchronized volatile static int count = 0;
+   public static void main(String[] args) {
+       IntStream.of(0, 1, 2)
+               .parallel()
+               .forEach(num -> new Thread(() -> --count).start());
+   }
+}
+
+1. Code does not compile. (Correct Answer)
+2. Code throws an exception.
+3. -2
+4. The value of count cannot be determined
+
+1 is true as static or instance methods can use the ‘synchronized’ keyword but variables cannot. Reference: https://javarevisited.blogspot.com/2011/04/synchronization-in-java-synchronized.html
+
+
+
+What is the value of ‘netLoss’ after the code is run?
+
+public class Business {
+   private int netLoss = 0;
+   private void calculateNetLoss(int loss) {
+       netLoss -= loss;
+       System.out.println("current net loss " + netLoss);
+   }
+   public static void main(String[] args) {
+       ExecutorService service = Executors.newFixedThreadPool(1);
+       try {
+           var office = new Business();
+           IntStream.range(1, 10)
+                   .forEach(value -> service.submit(() -> office.calculateNetLoss(value)));
+       }finally{
+           service.shutdown();
+       }
+   }
+}
+
+1. -45 (Correct Answer)
+2. -36
+3. Code throws an exception
+4. Code does not compile.
+
+Overall explanation
+We have only specified one thread in Executors.newFixedThreadPool() which is equivalent to Executors.newSingleThreadExecutor(). So, only one thread is being used and the tasks are executed sequentially. Hence, -45 is the answer.
+
+
+
+
+
+

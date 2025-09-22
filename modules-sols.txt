@@ -1,0 +1,211 @@
+1. Suppose we have 4 modules com.example.mod1, com.example.mod2, com.example.mod3 and com.example.mod4. com.example.mod1 depends on com.example.mod2, com.example.mod3 and com.example.mod4. com.example.mod2 depends on com.example.mod3 and com.example.mod4.
+
+Given, the module-info.java files of the modules, select the statements that are true.
+
+a. module-info.java for com.example.mod1
+module com.example.mod1 {
+   exports com.example.mod1; // Line 1
+   requires com.example.mod3; // Line 2
+   requires com.example.mod2; // Line 3
+   requires com.example.mod4; // Line 4
+}
+b.module-info.java for com.example.mod2
+module com.example.mod2 {
+   exports com.example.mod2; // Line 1
+   requires com.example.mod3; // Line 2
+   requires com.example.mod4; // Line 3
+}
+c. module-info.java for com.example.mod3
+module com.example.mod3 {
+   exports com.example.mod3;
+}
+d. module-info.java for com.example.mod4
+module com.example.mod4 {
+   exports com.example.mod4; //Line 1
+}
+
+
+a. We can add the line “requires transitive com.example.mod4;” in ‘b’ without any compiler error.
+b. Replacing the ‘requires’ to ‘requires transitive’ on line 2 and 3 of ‘b’ means we can get rid of line 2 and 4 of ‘a’ (Correct Answer)
+c. Replacing the ‘requires’ to ‘requires transitive’ on line 2 and 3 of ‘b’ means we must get rid of line 2 and 4 of ‘a’
+d. Line 1 in ‘d’ can be replaced by “exports com.example.mod4 to com.example.mod2;”
+
+Overall explanation
+1 is false as exporting only to com.example.mod2 would mean that it would not be accessible to com.example.mod1. 2 is true as when ‘requires transitive’ is used for the two common dependencies of com.example.mod2 and com.example.mod1, we can omit the common dependencies from com.example.mod1. 3 is false as we can still retain the common dependencies despite using the ‘requires transitive’ on the common dependencies. No error will be generated. 4 is false as the module has already been used with “requires” keyword in line 3 and hence, cannot be repeated again.
+
+
+
+
+
+Q2. Select all the true statements
+
+a. Cyclic dependency between packages is not allowed in java.
+b. ‘uses’ directive is used by a Service Locator. (Correct Answer)
+c. If you specify an output directory that already exists in the --output in the jlink command, the directory is overwritten
+d. Using the ‘provides’ directive in an interface implementation means that we do not have to export its packages. (Correct Answer)
+e. java.base is always present in the output of a module when running the ‘jdeps’ command on the module. (Correct Answer)
+
+
+Overall explanation
+java.base is a required dependency of every module in java and hence will always be present in the output when running ‘jdep’. ‘jdep’ lists the dependencies of a module. 2 is false. If the directory is already present, you get a directory already exists error. 3 is false as a cyclic dependency is allowed between packages but not modules in Java. 4 is true as a Service Locator needs to specify it uses a Service Provider interface with the ‘uses’ directive. 5 is true as we do not want other modules manipulating it directly. We can avoid it by not exporting it and using the ‘provides’ directive.
+
+
+
+
+Q3. Select all the statements that are true regarding the code fragment.
+
+module mod1 {
+   exports com.example; // Line A
+   requires java.base;// Line B
+   requires jdk.compiler;// Line C
+   requires transitive java.sql;// Line D
+   requires jdk.jdk.access;// Line E
+   requires jdk.httpserver;// Line F
+}
+
+
+a. Module required in Line F is a jdk module. (Correct Answer)
+b. Module mentioned in line D contains hibernate.
+c. Line B cannot be omitted without affecting the dependencies.
+d. Line E produces a compile time error. (Correct Answer)
+
+Overall explanation
+1 is false as java.base module is automatically available without explicitly requiring it. 2 is also true as modules that begin with jdk are specific to the jdk module. 3 is true as line E specifies a module that does not exist. 4 is false as java.sql module contains JDBC.
+
+
+
+Q4. Select all the statements that are true.
+
+a. Named modules contains a module-info.java file. (Correct Answer)
+b. The subclasses of a sealed class must be within the same package.
+c. java.lang package is imported automatically in classes. (Correct Answer)
+d. JMOD is used for jar module files.
+
+Overall explanation
+1 is true as java.lang package is automatically available for use without the need for import in classes. 2 is false as JMOD command is used for jmod files only. 3 is false as a way for subclasses of a sealed class to be in a different package is to be within the same named module. 4 is true as a named module contains a module-info.java file while an automatic module does not.
+
+
+
+Q5. Select all the true statements.
+
+a. A module cannot be run before it is packaged.
+b. ‘opens’ keyword in a module-info.java file will enable reflection of a package. (Correct Answer)
+c. The long form of the flag -d is --directory-path.
+d. protected variables of a module can be accessed by classes of another module through inheritance.(Correct Answer)
+
+Overall explanation
+1 is false as the -d flag does not have a long form. 2 is false as a module can easily be run before it is packaged by using the java command. 3 is true as ‘opens’ keyword is used for reflection of a package in a module. 4 is true as using inheritance, protected variables of one module can be accessed by another module.
+
+
+Q6. moduleA and moduleB are both dependent on module C. Given the module-info.java files of moduleA and moduleB, select the true statements.
+
+module-info.java of moduleA ________________________
+
+open module moduleA {
+   exports moduleA; // Line 1
+   requires transitive moduleC;
+}
+
+module-info.java of moduleB ________________________
+
+module moduleB {
+   exports moduleB; // Line 2
+   requires moduleA;
+   opens moduleD;
+}
+
+a. moduleA is open for reflection. (Correct Answer)
+b. moduleB can compile without access to moduleC.
+c. moduleB can optionally declare “requires moduleC”. (Correct Answer)
+d. Code will not execute if line 1 and 2 are removed.
+
+
+Overall explanation
+1 is true as moduleB already has access to moduleC due to the “require transitive” declaration in module-info.java of moduleA. 2 is false as moduleB requires access to moduleC to compile and execute. 3 is true as the entire module moduleA is open for reflection due to the open keyword used before its module name. 4 is false. As no other modules depend on moduleA and moduleB, we can omit those lines.
+
+
+
+Q7. Choose the correct option that can be used to fill in the blanks.
+
+_________ command is used to list module dependencies. // Line A
+        _________ command is used to create a jar. // Line B
+        _________ is a flag for the command ‘java’. // Line C
+
+a. java in line A, jlink in line B, -p in line C
+b. jdeps in line A, jlink in line B, -m (Correct Answer)
+c. jlink in line A, jlink in line B, --module for line C
+d. java in line A, jar in line B, -f in line C
+e. jdeps in line A, jar in line B, --modulepath in line C
+
+
+Overall explanation
+jdeps command is used to list module dependencies. ‘jar’ or ‘jlink’ command can create jars. ‘--module’, ‘-m’, ‘-p’ are valid flags for the ‘java’ command.
+
+
+Q8. Which of these commands can describe a module and show module resolution respectively?
+
+a. jlink, jdeps
+b. jar, jmod
+c. jar, jar
+d. jar, jlink
+e. java, java (Correct Answer)
+
+
+Overall explanation
+1 is correct as we use “java -p moduleDir -d moduleName” command to describe a module and “java --show-module-resolution -p moduleDir -m moduleName” to show module resolution. jar can also be used to describe a module but not to show module resolution. jlink creates runtime jar, jdeps is used to list dependencies and jmod is used to analyse JMOD files.
+
+
+
+Q9. Select all the directories/files you do not expect in an output folder created with the ‘jlink’ command.
+
+a. usr
+b. lib
+c. local(Correct Answer)
+d. conf
+e. bin
+f. opt (Correct Answer)
+
+Overall explanation
+The output folder contains bin, conf, include, legal, lib and man directories along with a release file.
+
+
+
+Q10. Which of the following statements accurately describes the purpose of Java modules introduced in Java SE 9?
+
+a. Java modules provide a standardized way to package and encapsulate Java code (Correct Answer)
+b. Java modules are designed for asynchronous programming.
+c. Java modules are primarily focused on handling user interface components.
+d. Java modules are used for database connectivity.
+
+Overall explanation
+Java modules, introduced in Java SE 9 as part of the Java Platform Module System (JPMS), are designed to improve the organization, maintainability, and encapsulation of Java code. Option (b) accurately describes the purpose of Java modules. With modules, developers can create modular applications by grouping related code together, defining clear module boundaries, and controlling the visibility of code elements. This enhances code readability, scalability, and helps manage dependencies more effectively. Options (a), (c), and (d) do not accurately reflect the primary purpose of Java modules.
+
+
+
+Q11. Select all the flags that can be replaced sequentially in the given blank lines. jdeps _______ _______ moduleFolderName jarName
+a. -jdk-internals, --module-path
+b. -summary, --module-path (Correct Answer)
+c. -s, --m (Correct Answer)
+d. --summary, --module-path
+
+Overall explanation
+The -s or --summary summarizes the results while --module-path allows declaring a module directory. --jdk-internals or -jdkinternals are also valid flags.
+
+
+Q12. Select all the options that can be filled in the blanks sequentially. A ____ module _______ module-info.java file and appear on ______.
+
+a. unnamed, does not contain, class path (Correct Answer)
+b. automatic, does not contain, module path (Correct  Answer)
+c. automatic, may contain, class path
+d. unnamed, may contain, module path
+e. named, contains, module path (Correct Answer)
+
+
+Overall explanation
+A named module will always have a module-info.java file and will always appear on the module path. An automatic module is a jar with no module-info.java file and appears on the module path. An unnamed module may have a module-info.java file but it is ignored and it appears on the classpath.
+
+
+
+
+
+

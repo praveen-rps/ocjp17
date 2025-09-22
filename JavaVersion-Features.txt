@@ -1,0 +1,11 @@
+Java Version			Key Features Introduced
+------------			-----------------------
+8				Lambdas, Streams, Functional Interfaces
+9				Module System, JShell, Interface refinements, collections factory, HTTP/2
+10				var, unmodifiable collections, Optional.orElseThrow()
+11 (LTS)			HTTP Client, single-file launch, I/O/File API, module removals
+12–15				Switch expressions, Text Blocks, Pattern matching, Sealed classes, Records
+17 (LTS)			switch pattern matching, sealed classes
+19				Record Patterns
+21 (LTS)			Finalized Record Patterns, String Templates, Virtual Threads, Sequenced Collections, KEM API, 
+				unnamed constructs (previews)

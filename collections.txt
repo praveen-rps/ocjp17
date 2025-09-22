@@ -1,0 +1,659 @@
+Given the code fragments, select all the statements that are true for it.
+
+public class Book {
+   List<Number> findImportantPages(char... interest) {
+       return Collections.emptyList();
+   }
+}
+class SocialBook extends Book {
+   @Override
+   LinkedList<Integer> findImportantPages(CharSequence... interest) {
+       return new LinkedList<>(super.findImportantPages()); // Line 1
+   }
+}
+class MathsBook extends Book {
+   @Override
+   ArrayList<Number> findImportantPages(char... interest) {
+       return new ArrayList<>(Arrays.asList(1, 2)); //Line 2
+   }
+}
+class ScienceBook extends Book {
+   @Override
+   ArrayList<Number> findImportantPages(char[] interest) {
+       return new ArrayList<>(Arrays.asList(2, 2));
+   }
+   ArrayList<? extends Integer> findImportantPages(char... interest) {
+       return new ArrayList<>();
+   }
+}
+
+a. findImportantPages() methods of ScienceBook are correctly overloaded
+b. findImportantPages() of  SocialBook correctly overrides its parent. (ans)
+c. Line 1 produces a compile time error. (ans)
+d. findImportantPages()  of  MathsBook correctly overrides its parent.
+
+Overall explanation
+1 is false as it uses Integer linked list instead of Number in return type and CharSequence as its parameter instead of char.
+
+2 is true as we are providing a LinkedList of Number instead of Integers which clashes with the return type.
+
+3 is also true as an ArrayList of Number is used in the return type which is compatible with its parent method’s return type.
+
+4 is false as the methods clash with each other as they both have the same erasure.
+
+
+
+
+
+Select all the statements that are true for the given code fragment. 
+public record Employee<T, U> (T name, U birthday) implements Comparable {
+   String info = String.valueOf(name) + String.valueOf(birthday);
+   static int count = 0;
+ 
+   static {
+       count++;
+   }
+ 
+   public Employee(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+   private static <? extends U> int calculateAge (U birthday) {
+       return 2022 - (Integer) birthday;
+   }
+ 
+   private CharSequence nameToUpperCase() {
+       return name.toString().toUpperCase();
+   }
+ 
+   @Override
+   public int compareTo(Object o) {
+       return 0;
+   }
+}
+
+
+a. nameToUpperCase() will compile (ans)
+b. The static initializer must be omitted for the code to compile.
+c. calculateAge() will not compile.(ans)
+d. The field ‘info’ will not compile (ans)
+e. The record Employee cannot implement an interface.
+f. The record constructor will compile with no issues.
+g. The field ‘count’ will not compile.
+
+
+Overall explanation
+1 is false as a record can implement interfaces.
+
+2 is true as instance fields are not allowed in records.
+
+3 and 4 are false as records can have static members. The constructor 
+
+5 is false as the record constructor must include both name and birthday fields to compile.
+
+6 is true as the method should not use a wildcard but only U while defining the type parameter.
+
+7 is true as a record is allowed to have instance fields.
+
+
+
+
+
+
+
+
+Select all the correct Collectors.groupingBy() implementations for the given code fragment.
+
+public class WareHouse {
+ 
+   record Order(int price, String name) {
+   }
+   public static void main(String[] args) {
+       Order order1 = new Order(100, "order1");
+       Order order2 = new Order(110, "order2");
+       Order order3 = new Order(115, "order3");
+       Order order4 = new Order(110, null);
+   }
+}
+
+
+Map<Integer, ?> w = Stream.of(order1, order2, order3, order4)
+       .collect(
+               Collectors.groupingBy(Order::price, TreeMap::new, HashSet::new)
+       );
+
+
+
+var x = Stream.of(order1, order2, order3, order4)
+       .collect(
+               Collectors.groupingBy(Order::price)
+       ); (ans)
+
+var y = Stream.of(order1, order2, order3, order4)
+       .collect(
+               Collectors.groupingBy(Order::name)
+       );
+
+
+
+Map<?, ?> z = Stream.of(order1, order2, order3,   order4)
+       .collect(
+               Collectors.groupingBy(Order::price, Collectors.toSet())
+       ); (ans)
+
+
+Overall explanation
+1 is correct as the groupingBy() method can only take one argument which is the grouping key.
+
+2 is incorrect as ‘name’ field of Order4 is null and the keys cannot be null in the groupingBy() method.
+
+3 is also correct as we can specify wildcards for the variable and the syntax of the implemented groupingBy() is correct.
+
+4 is incorrect as the last argument which is the downstream needs to be a Collector interface.
+
+
+
+
+
+
+
+Select the order of the functions that will compile with no error.
+
+Stream.of(Stream.of(1,2,3), Stream.empty())
+       
+A: .flatMap(integerStream -> integerStream)
+B: .distinct()
+C: .mapToInt(x -> (int) x)
+D: .peek(x ->System.out.println(x))
+E: .map(x -> x)
+F: .limit(Integer.MAX_VALUE)
+G: .filter(x -> x < Integer.MAX_VALUE)
+H: .filter(x -> x > Integer.MAX_VALUE)
+I: .count();
+
+
+a. A, E, D (ans)
+b. A, F, G, C, H, D, E, B, I
+c. A, C, G, H, F, B, D, I (ans)
+d. A, B, I, D
+
+
+
+Overall explanation
+1 is incorrect as in G, x needs to be cast as int to be compared with an integer.
+
+2 is incorrect as I returns a long value and D cannot be applied to a long value.
+
+3 is correct as E returns a stream to which D can be applied.
+
+
+
+
+
+
+
+Select all the statements that are true for the given code fragment.
+
+public static void main(String[] args) {
+   List<Integer> list1 = Arrays.asList(2, 3,4, 1, 4, 4);
+   Collections.sort(list1);
+ 
+   var index1 = Collections.binarySearch(list1, 1,  null); // Line 1
+   Collections.reverse(list1);
+ 
+   var index2 = Collections.binarySearch(list1, 1);
+   var index3 = Collections.binarySearch(list1, 4);
+   System.out.println(index3); // any
+ 
+   var index4 = Collections.binarySearch(list1, null);
+}
+
+a. The value of index1 is 0.
+b. The value of index3 can be any sorted indices of ‘4’ in the list
+c. The value of index2 is undefined
+d. The value of index3 will be the first occurrence of ‘4’ in the list.
+e. Line 1 throws a null pointer exception.
+f. The value of index2 is 5.
+
+
+
+
+Select all the statements that are true for the given code below.
+
+public static void main(String[] args) {
+   List<String> list1 = new ArrayList<>();
+   list1.add("@Abc");
+   list1.add("Abc");
+   list1.add("1Abc");
+   list1.add("abc");
+ 
+   List<String> list2 = new ArrayList<>();
+ 
+   TreeSet<String> treeSet = new TreeSet<>(list1);
+   Set<String> set1 = Set.of(list1.get(0), list1.get(1), list1.get(2), list1.get(3));
+   Set<String> set2 = Set.of(list1.get(3), list1.get(1), list1.get(0), list1.get(2));
+ 
+   Collections.sort(list1);
+ 
+   System.out.print(list1.equals(list2) + "-");
+   System.out.print(set2.equals(set1) + "-");
+   System.out.print(treeSet.equals(set1)  + "-");
+   System.out.print(list1.equals(treeSet) + "-");
+}
+
+
+a. The code outputs false-false-true-false- (ans)
+b. set1 and set2 are modifiable sets.
+c. The code outputs false-true-true-false- 
+d. list2 is immutable.
+e. The order of the values in the treeSet is the same as the order of the values in the sorted list1. (ans)
+
+Overall explanation
+The code outputs false-true-true-false. ‘list1’ is not equal to ‘list2’ as their order is not the same. However, set2 is equal to set1 and the treeset too as in sets, order is irrelevant. list1 is not equal to treeset as they belong to two different interfaces.
+
+3 is true as the treeset sorts the strings lexicographically and hence, has the same order as the sorted list1.
+
+4 is false as ‘set1’ and ‘set2’ have been created using Set.of() which creates immutable sets.
+
+5 is false as list2 is modifiable as it is created using new ArrayList().
+
+
+
+
+
+
+
+The code fragment represents a double ended queue. Select which lines must be removed to transform it to a stack.
+
+public static void main(String[] args) {
+   Deque<Integer> queue = new ArrayDeque<>(); //use as stack
+   queue.push(1); // Line 1
+   queue.offer(2); // Line 2
+   queue.add(3); // Line 3
+   queue.addAll(List.of(4, 5, 6)); // Line 4
+   queue.poll(); // Line 5
+   queue.remove(); // Line 6
+   queue.pop(); // Line 7
+}
+
+a. line 1
+b. Line 6
+c. Line 2 (ans)
+d. Line 3 (ans)
+e. Line 4 (ans)
+f. Line 7
+Overall explanation
+push() adds an element to the head of the queue like in a stack. offer(), add(), addAll() add elements to the tail of the queue. Hence, lines 2, 3 and 4 must be removed as stack operates as LIFO (last in first out). poll(), remove(), pop() all remove element from the head of the queue as in a stack. Thus, the rest of the lines can be retained
+
+
+
+
+
+
+
+Select all the lines that do not compile for the given code fragment. Assume all the classes/interface are declared in the same java file Building.java
+
+public class Building implements House {
+ 
+}
+ 
+interface House{
+}
+ 
+class Office extends Building {
+}
+ 
+class Mall extends Building {
+   public static void print1(List<?> list) {}
+   public static void print2(List<Object> list) {}
+   public static void print3(List<? extends House> list) {}
+   public static void print4(List<? super Mall> list) {}
+ 
+   public static void main(String[] args) {
+       List<?> list = new ArrayList<>();
+       List<Building> buildings = new ArrayList<>();
+       List<Mall> malls = new ArrayList<>();
+       List<? super House> houses = new LinkedList<House>();
+       List<? extends House> houses2 = new ArrayList<>();
+ 
+       list.addAll(buildings); // Line 1
+       houses.addAll(new ArrayList<Office>()); // Line 2
+       houses2.addAll(new ArrayList<Office>()); // Line 3
+       print1(buildings); // Line 4
+       print2(malls); // Line 5
+       print3(malls); // Line 6
+       print4(buildings); // Line 7
+   }
+}
+
+
+a. line 5 (ans)
+b. Line 6
+c. Line 7
+d. Line 2
+e. Line 4
+f. Line 1 (ans)
+g. Line 3 (ans)
+
+Overall explanation
+1 does not compile as the list is defined with “?” wildcard. It means the list can accept one type of any class. As, it could be any class other than Building too, line 1 does not compile.
+
+2 compiles as Office is a subclass of House and houses allows classes that are subclasses of House.
+
+4 compiles as Building is accepted by the wildcard type parameter.
+
+5 does not compile as List<Mall> cannot replace List<Object>.
+
+6 compiles because Mall is a subclass of  Building which implements House.
+
+7 compiles because Building is a superclass of Mall.
+
+
+
+
+
+
+
+
+
+Select all the statements that are true for the given code fragment.
+class Shop {
+   record Item(String name, int price){ }
+ 
+   public static void main(String[] args) {
+       Item item1 = new Item("item1", 1);
+       Item item2 = new Item("item@2", 1);
+       Item item3 = new Item("Item@2", 10);
+ 
+       LinkedList list = new LinkedList();
+       list.add(item1);
+       list.add(item2);
+       list.add(item3);
+ 
+var index1 = Collections.binarySearch(list, item2, Comparator.comparing(Item::name).thenComparing(Item::price).reversed());
+list.add(new Item("@!", 2));
+ 
+Collections.sort(list, Comparator.comparing(Item::name).thenComparing(Item::price)); // Line 1
+var index2 = Collections.binarySearch(list, item1, Comparator.comparing(Item::name).thenComparing(Item::price).reversed()); // Line 2
+Collections.sort(list); // Line 3
+ 
+var treeset = new TreeSet<Item>();
+treeset.add(item2); // Line 4
+ 
+ 
+   }
+}
+
+
+a. The value of index1 is 2.
+b. Line 4 compiles and runs without any error.
+c. The value of index2 is undefined (ans)
+d. Line 3 produces a compile time error.
+
+Overall explanation
+1 is false as the value of index1 is 1.
+
+2 is true as the value of index2 is undefined as the binarySearch is being applied in the reverse of the order the list has been sorted at.
+
+3 is false as Line 3 does not produce a compile time error but throws a runtime error as The Item class does not implement Comparable interface and hence cannot be sorted.
+
+4 is false as for an object to be inserted into treeset, it must implement the Comparable interface.
+
+
+
+
+
+
+
+
+Select all the options that can be replaced in the blank line in line 1 without casing any compile-time error.
+
+class Problem {
+   public void solve() {
+       System.out.println("solved");
+   }
+   public static void main(String[] args) {
+       List<Problem> list = Arrays.asList(new Problem(), new Problem());
+       list.forEach(___________);// Line 1
+   }
+}
+
+a. p -> Problem::solve
+b. p -> p.solve();
+c. var p -> p.solve();
+d. Problem::solve (ans)
+e. p -> {return p.solve();}
+f. (var p) -> p.solve() (ans)
+
+Overall explanation
+1 will not compile as it has an unnecessary semicolon.
+
+2 will compile as we can specify var keyword using parentheses.
+
+3 will not compile as we are combining method reference with lambdas.
+
+4 will not compile as solve() is a void method which does not return anything.
+
+5 will compile as it is the correct use of method reference. 6 will not compile because of the missing parentheses around “var p”. 
+
+
+
+
+
+
+
+
+
+
+
+Select all the true statements.
+a. The underlying datastructrue of a LinkedHashSet is a hash set and linked lists. (ans)
+b. A Deque can be used as a stack (ans)
+c. Searching is easier in Lists than in Sets.
+d. A linked list is used when one has to read or access the data more and an array list is used when one has to manipulate the data more.
+e. The underlying implementation of a set is a hashtable.(ans)
+
+Overall explanation
+1 is true as a set implements a hashtable underneath where the keys are the hashcode of the object. 2 is false as searching is easier in sets than in lists. For instance, the hashset provides the contains method whose best time complexity is O(1). 4 is false as a linked list is used when one has to manipulate the data more and an array list is used when one has to read or access the data more. 5 is true as using methods such as push or pop provided by Deque, one can use it as a stack.
+
+
+
+
+
+
+
+
+Line 1 of the given code fragment produces a compile-time error stating “Unhandled exception” for SQLException. 
+Select all the options that can be replaced in line 1 to make the code compile:
+
+public class Main {
+   public static List<String> exceptionalMethod() throws SQLException {
+       throw new SQLException();
+   }
+   private static List<String> wrapper() {
+       try {
+           return Main.exceptionalMethod();
+       } catch (SQLException e) {
+           throw new RuntimeException(e);
+       }
+   }
+   public static void main(String[] args) {
+       Supplier x = Main::exceptionalMethod; // Line 1
+   }
+}
+
+a. Supplier x = () -> exceptionalMethod()
+b. Supplier x = Main::wrapper;  (ans)
+c. Supplier x = () -> Main::wrapper;
+d. () -> Main.wrapper() (ans)
+
+Overall explanation
+1 is incorrect as changing method reference to a lambda will not handle the exception.
+
+2 is correct as wrapper method surrounds the exceptionalMethod() with a try catch, handling the exception.
+
+3 is also correct as it is the lambda implementation of option 2.
+
+4 is incorrect as the syntax is wrong. It combines method reference with lambda which is incorrect.
+
+
+
+
+
+
+
+
+
+
+Select all the statements that are true.
+a. orElse() throws a NoSuchElementException if the Optional is empty. (ans)
+b. forEach() applied for infinite streams does not terminate (ans)
+c. allMatch() method of a Stream returns an Optional.
+d. forEach() can be called directly on a stream. (ans)
+Overall explanation
+2 is false as allMatch() method of a Stream returns a boolean.
+
+
+
+
+
+
+
+
+Which of the two declarations don’t compile? 
+
+List<?> list1 = new ArrayList<Work>();
+List<? super SchoolWork> list2 = new ArrayList<Work>();
+List<? extends SchoolWork> list3 = new ArrayList<? extends SchoolWork>();
+List<? extends Work> list4 = new ArrayList<SchoolWork>();
+List<? super Work> list5 = new ArrayList<Object>();
+List<SchoolWork extends Work> list6 = new ArrayList<>();
+
+
+a. list3 (ans)
+b. list2
+c. list3
+d. list4
+e. list5
+f. list6 (ans)
+
+Overall explanation
+1 compiles as the wildcard “?” allows any type to be declared as the type of the arraylist.
+
+2 compiles as Work is a superclass of SchoolWork.
+
+3 does not compile as the compiler needs to know the exact type of the arrayList before instantiation and
+
+“? extends SchoolWork” could be any child of SchoolWork.
+
+4 commpiles as SchoolWork is a child class of Work.
+
+5 compiles as Object is a super class of Work.
+
+6 does not compile as the syntax is wrong. A wildcard cannot be replaced by a class name.
+
+
+
+
+
+
+
+
+
+
+Select all the true statements.
+a. Using a SplitIterator on an infinite stream will cause the code to hang.
+b. peek() only looks at the first argument when working with Queue and Streams.
+c. forEach() is a terminal operation. (ans)
+d. sorted() method uses the natural sorting order if no comparator is provided in the argument.(ans)
+
+2 is false as peek() looks at each element when used with a stream. 3 is true as forEach() returns void. 4 is false as the code will only hang if we use the forEachRemaining() method of SplitIterator.
+
+
+
+
+
+
+
+
+
+
+Select all the statements that are true for the given code fragment.
+
+public static void main(String[] args) {
+   List<Integer> list1 = new ArrayList<>();
+   list1.add(1);
+   list1.add(2);
+   List<Integer> list2 = List.copyOf(list1);
+   List<Integer> list3 = new ArrayList<>(list2);
+   list1.add(5,3); // Line 1
+   list1.add(null); // Line 2
+}
+
+a. Line 1 throws an IndexOutOfBoundsException. (ans)
+b. list2 is immutable. (ans)
+c. list3 has the same reference as list1.
+d. Line 2 throws a null pointer exception
+e. list2 has the same reference as list1.
+
+Overall explanation
+As, the size of the list by Line 1 is only 2, we cannot add an element in the 5th index.
+
+2 is false as adding a null to a list will not throw an exception.
+
+3 and 4 are false as list1 and list2 are two different lists with two different references from list1.
+
+5 is true as Arrays.copyOf() method creates an immutable list that cannot be modified.
+
+
+
+
+Select all the statements that are true for the given code below.
+
+public class Opt{
+ 
+   public static int print() {
+       System.out.println("printing");
+       return 12;
+   }
+   public static void main(String[] args) {
+       Map<String, ? super Integer> numericalPairs = new HashMap<>();
+       numericalPairs.put("key1", -9);
+       numericalPairs.put("key2", -8);
+       numericalPairs.merge("key"+String.valueOf(2), 4, (v1, v2) -> null);
+       var value1 = Optional.ofNullable(numericalPairs.get("key2")).orElse(print()); // Line 1
+       var value2 = Optional.ofNullable(numericalPairs.get("key2")).orElseGet(() -> print()); // Line 2
+       var value3 = Optional.of(numericalPairs.get("key1")).orElse(print()); // Line 3
+       var value4 = Optional.of(numericalPairs.get("key1")).orElseGet(() -> print()); // Line 4
+       var value5 = Optional.of(numericalPairs.get("key2")).orElse(print()); // Line 5
+   }
+}
+
+a. The code prints “printing” thrice.(ans)
+b. The code throws a null pointer exception (ans)
+c. The code does not compile.
+d. The value of value1 is 12 and of value 4 is -9. (ans)
+
+Overall explanation
+1 is false as the code compiles without exception.
+
+2 is true as in line 5, the key2 is not present in numericalPairs Map and will return a null and Optional.of() cannot be used with null values.
+
+3 is true as the code in orElse() runs regardless of the fact whether Optional is present or not. So, line1, line2 and line3 will call the method print() and print the output.
+
+4 is true as the value of ‘value1’ is assigned from the print() method while the value of ‘value4’ is assigned from the HashMap.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

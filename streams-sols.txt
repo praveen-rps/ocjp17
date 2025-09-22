@@ -1,0 +1,386 @@
+Select all the statements that are true for the given code fragment.
+
+a. Map<Integer, Integer> map1 = Stream.of(1,2,3,4,5)
+       .collect(Collectors.toMap(Function.identity(), n -> n > 5 ? 5: n + 1));
+b. Map<Integer, Integer> map2 = Stream.of(1,2,3,4,5)
+       .collect(Collectors.toMap(n -> n > 4 ? 5: n + 1, Function.identity()));
+ 
+c. Map<Integer, Integer> map3 = Stream.of(1,2,3,4,5, null)
+       .collect(Collectors.toMap(Function.identity(), n -> n ));
+
+1. map1 has the value of {1=2, 2=3, 3=4, 4=5, 5=6} (Ans)
+2. map2 has the value of {2=1, 3=2, 4=3, 5= 4, 5}
+3. map3 has the value of {1=2, 1=3, 1=4, 1=5, null=6}
+4. map1 has the value of {1=2, 1=3, 1=4, 1=5, 1=6}
+5. None of the above
+
+
+
+What does the following code output print?
+
+public static void main(String[] args) {
+   Stream<String> stream = Stream.of("Sally", "Molly", "Darrel", "Gwendelyn", "Alicia");
+   record Result(Map map1, Map map2) { @Override
+       public String toString() {
+           return map1.values() + Result.this.map2.values().toString();
+       }
+   }
+   var result = stream.collect(
+           Collectors.teeing(
+                   Collectors.groupingBy(
+                           s -> s.charAt(0),
+                           Collectors.mapping(
+                                   s -> s.length(), Collectors.counting())),
+                   Collectors.partitioningBy(s -> s.contains("a")),
+                   (c1, c2) -> new Result(c1, c2))
+   );
+   System.out.println(result);
+}
+
+
+1. [1, 1, 1, 1, 1][[Molly, Gwendelyn], [Sally, Darrel, Alicia]] (Ans)
+2. Code does not compile due to Collectors.mapping()
+3. [1, 1, 1, 1, 1][Molly, Gwendelyn], [Sally, Darrel, Alicia]
+4. Code does not compile due to Collectors.partitionBy()
+5. [1, 1, 1, 1, 0][[Molly, Gwendelyn], [Sally, Darrel, Alicia]]
+
+Overall explanation
+The code compiles so 4 and 5 are false. The value of Map from the groupingBy() method will be {A=1, S=1, D=1, G=1, M=1} and the value of map from partitionBy will be {false=[Molly, Gwendelyn], true=[Sally, Darrel, Alicia]}. Hence, printing their values will give Option 3.
+
+
+
+Select all the true statements.
+1. There is no guarantee that the result of Stream.concat(s1, s2) will be parallel if both the streams s1 and s2 are parallel.
+2. Applying reduce() in infinite streams does not terminate the stream. (ans)
+3. The result of Stream.concat(s1, s2) will be ordered if both the streams s1 and s2 are ordered. (Ans)
+4. Applying count() in infinite streams will terminate the stream.
+
+Overall Explanation
+1 is true as ordered streams will produce an ordered stream through Stream.concat(). 
+2 is false as 2 parallel streams when concatenated will also result in a parallel stream. 
+3 is true as reduce() will not terminate infinite streams. 
+4 is false as count() will not terminate infinite streams.
+
+
+
+Select all the true statements
+1. We can provide a null value to the seed parameter of Stream.iterate(seed, unaryOperator) method.(ans)
+2. peek() method is used mostly for debugging. (ans)
+3. The tryAdvance(Consumer<T> c) method of splitIterator returns a single element of type T.
+4. Stream.generate() and Stream.iterate() methods can only produce infinite streams.
+
+1 is false as Stream.iterate() can produce finite streams too when a predicate that specifies a stopping condition is added. 2 is false as the tryAdvance(Consumer<T> c) method returns a boolean. 3 is true as a null value can be provided as an argument to the seed parameter. 4 is true as it is used mainly for debugging to see the transformed elements as they flow across a pipeline.
+
+
+
+What is the result of this code?
+
+IntStream.of(1, 2, 3, 4, 5)
+         .filter(n -> n % 2 == 0)
+         .map(n -> n * n)
+         .boxed()
+         .sorted(Collections.reverseOrder())
+         .forEach(System.out::print);
+
+1. 41625
+2. 416
+3. 1625
+4. 164
+5. 4216
+
+Explanation:
+
+Even numbers: [2, 4]
+Squared: [4, 16]
+Reverse sorted: [16, 4]
+Printed: 164
+
+
+
+Select all the statements that are true for the given code fragment.
+
+public static void main(String[] args) {
+   Stream<Integer> stream1 = Stream.concat(List.of(1,2,3).parallelStream(), List.of(4,5,6).parallelStream());
+   System.out.println(stream1.isParallel()); // Line 1
+   Stream<Integer> stream2 = Stream.concat(Arrays.asList(1,2,3).stream(), Arrays.asList(4,5,6).stream());
+   System.out.println(stream2.collect(Collectors.toList())); // Line 2
+   Stream<String> stream3 = Stream.iterate("", n -> "exo"); // Line 3
+   Stream.generate(() -> 2); // Line 4
+   var stream4 = Stream.builder().add(1).add("2").add(3); // Line 5
+}
+
+1. Line 3 will return an infinite ordered stream. (ans)
+2. Line 4 will return an infinite ordered stream
+3. Line 2 will print a list with randomly ordered elements.
+4. The code does not compile in line 5.
+5. Line 1 will print true. (Ans)
+
+Overall explanation
+1 is true as concatenating 2 parallel streams will also result in a parallel stream.
+2 is false as concatenating 2 ordered streams will also result in an orderedstream.
+3 is true as the iterate() method returns infinite sequential ordered streams.
+4 is false as the generate() method returns infinite sequential unordered stream. 5 is false as the code does compile as it is a valid way to create a stream.
+
+
+Select all the statements that are true for the following code fragment.
+
+public static void main(String[] args) {
+   Stream<Integer> stream = Stream.of(9, 9, 1, 4, 2, 5, 3, 7, 0);
+   var value1 = stream
+           .sorted((num1, num2) -> num2.compareTo(num1))
+           .collect(TreeSet::new, TreeSet::add, TreeSet::addAll);
+   var value2 =    stream.sorted((num2, num1) -> num1.compareTo(num2))
+               .collect(TreeSet::new, TreeSet::add, TreeSet::addAll);
+   System.out.print(value2);
+}
+
+1. value1 has the value of [9, 7, 5, 4, 3, 2, 1, 0]
+2. value2 has the value of [0, 1, 2, 3, 4, 5, 7, 9]
+3. value1 has the value of [0, 1, 2, 3, 4, 5, 7, 9] (Ans)
+4. value1 has the value of - [9, 9, 7, 5, 4, 3, 2, 1, 0]
+5. The code throws an IllegalStateException. (Ans)
+
+1 is true and 2 and 3 are false as although we reverse sorted the stream, adding it to the TreeSet will get rid of the duplicates and sort them in a natural order which is ascending.
+5 is true as the stream has already been operated on for value1 and cannot be operated on again.
+
+
+
+Select all the code fragments that give the output of 18.
+
+1. Stream.of(List.of(list1, list2))
+       .flatMap(x -> x.stream().flatMap(x -> x.stream()))
+       .map(x -> x+ 1)
+       .reduce(0, (a, b) -> a + b);
+
+2. Stream.of(List.of(list1, list2))
+       .flatMapToInt(x -> x.stream().flatMapToInt(y -> y.stream().mapToInt(z -> z + 1))).sum();
+
+3. Stream.of(List.of(list1, list2))
+       .flatMap(x -> x.stream())
+       .flatMap(x -> x.stream())
+       .mapToInt( x -> x + 1)
+       .reduce(0, (a, b) -> a + b);
+
+4. Stream.of(List.of(list1, list2))
+       .flatMap(x -> x.stream())
+       .flatMap(x -> x.stream())
+       .flatMapToInt(x -> IntStream.of(x))
+       .map(x -> x+ 1)
+       .reduce(0, (a, b) -> a + b);
+
+Overall explanation
+1 will give an output of 18 as the stream of list of list of integers is flattened out by the two consecutive flatmaps. 1 is added to each element of the resulting stream and finally summed using reduce().
+
+2 will not compile as we are using ‘x’ lambda parameter in the second flatMap when it has already been defined in its enclosing flatMap() method.
+
+3 will also produce the correct output as it has flattened out the stream and converted it into an IntStream before adding 1 to each element and summing up the stream.
+
+4 will give the desired output as we are flattening out the stream and summing up the elements of the lists. 
+
+
+
+Select all the true statements.
+
+1. ArrayDeque does not call hashCode but calls compareTo().
+2. putIfAbsent() method of Map will only add key, value pairs if the key is absent from the map.
+3. Comparator and Comparable are both functional interfaces.(Ans)
+4. HashMap is unsynchronized.(Ans)
+
+1 is false as ArrayDeque calls neither of these methods. 2 is correct. If more than one thread are working in the same hashMap, the results will not be consistent. 3 is false as putIfAbsent() method associates the specified key with a value if the key has no value or has a null value. 4 is true as Comparable and Comparator both only have one abstract method each.
+
+
+
+Select all the true statements.
+
+1. If two concurrent Collectors are passend onto Collectors.teeing(), there is no guarantee that the resulting collector will also be concurrent.
+2. The Collector returned from the toMap() method is not concurrent.(ans)
+3. Only two groups can be created with partitioningBy() method of Collectors.(ans)
+4. HashTable does not allow one null key and multiple null values.
+
+1 is correct as the cost of making this function concurrent is expensive and one should use the toConcurrentMap() method instead if one requires a concurrent Collector. 2 is false as hashTables does not allow any null keys or null values. 3 is true as partitioningBy() method of Collectors creates only two groups which are true and false. 4 is false as 2 concurrent downstream collectors passed onto Collectors.teeing() will produce a concurrent Collector.
+
+
+Choose the correct record syntax.
+
+public record Author<T>(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+ 
+   public static <T> void print(T t) {
+       System.out.println(t);
+   }
+} (ans)
+
+
+
+public record T Author(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+}
+
+
+public record <T> Author(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+}
+
+
+public record Author(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+}
+
+
+Overall explanation
+1 is incorrect as the <T> symbol should be declared after the record name like Author<T>.
+2 is incorrect as it is missing the <T> symbol too.
+3 is correct as the diamond operator is placed after the record name. Moreover, records can have static methods and variables too.
+4 is incorrect as one cannot declare the record return type.
+
+
+
+Select all the true statements
+1. Java does not allow the creation of arrays with generics. (Ans)
+2. Records cannot use generics as they are immutable.
+3. A treemap does not take null keys.
+4. Type erasure replaces all bounded generics with objects.
+
+1 is false as a treemap uses the keys to get their values and having a null key would be redundant. 2 is true as arrays cannot be generic in Java. 3 is false as type erasure replaces all bounded generics with their bounds. 4 is false as records can use generics and can specify type parameters for their fields.
+
+
+
+Select all the true statements.
+1. Applying .splitIterator() on a stream will terminate it. (ans)
+2. A method reference and lambda behave the same way at run time.(ans)
+3. All lambdas can be turned into method references
+4. IntStream is used for the primitive types ‘char’ and ‘short’.(ans)
+5. You can use ‘var’ to assign results of method references.
+
+1 is true as splitIterator() is a terminal operator. 2 is true as the primitive types ‘char’, ‘short’, ‘byte’ and ‘int’ are all represented by the IntStream. 3 is false as while all method references can be converted to lambdas, the reverse is not true. 4 is false as method references require explicit target types. 5 is true as both produce the same result regardless of which one has been implemented.
+
+
+
+
+Select all the statements that are true for the given code fragment.
+
+public static void main(String[] args) {
+   Stream<Integer> stream1 = Stream.iterate(0, n -> (n + 1));
+   var output1 = Stream.empty().skip(10).limit(10).sorted().collect(Collectors.toList());// Line 1
+   System.out.println(output1); 
+  
+   Stream<Integer> stream3 = Stream.iterate(0, n -> (n + 1));
+   var output3 = stream3.limit(10).sorted(Comparator.reverseOrder()).sorted(Comparator.reverseOrder()).collect(Collectors.toList());
+   System.out.println(output3);
+ 
+   Stream<Integer> stream2 = Stream.iterate(0, n -> (n + 1));
+   var output2 = stream2.sorted().limit(10).collect(Collectors.toList());
+   System.out.println(output2);
+}
+
+1. The code hangs.
+2. Line 1 gives a compile-time error.
+3. The value of output3 is [0,1,2,3,4,5,6,7,8,9].
+4. The value of output2 is [0,1,2,3,4,5,6,7,8,9]
+
+1 is false as the value of output3 is [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]. Chaining multiple sorted() together is redundant as only the final one is effective.
+
+2 is false and 4 is true as stream2 is an infinite stream which sorted before it is limited. So, the code hangs.
+
+3 is false as line 1 does not give any error and the value of output1 is an empty list.
+
+
+
+
+Which of the options can be replaced in the blank lines sequentially so that the code will compile?
+
+public static void doSomething() {
+   _____________ w = Math::random; 
+   w.getAsDouble();
+   _____________ x = (a) -> a / 5;
+   x.applyAsInt(1);
+}
+
+
+1. DoubleSupplier, IntSupplier
+2. DoubleSupplier, IntUnaryOperator (Ans)
+3. DoubleSupplier<Double>, IntUnaryOperator<Integer>
+4. DoubleUnaryOperator, IntUnaryOperator
+5. DoubleSupplier, IntOperator
+
+DoubleSupplier is used to generate double values and provides the method getAsDouble(). IntUnaryOperator takes an int and returns an int. It provides applyAsInt() as its abstract method.
+
+
+
+Which of theses is not a functional interface?
+1. Consumer
+2. Supplier
+3. Stream (ans)
+4. UnaryOperator<T>
+
+Runnable, Callable, Consumer, UnaryOperator and BinaryOperator are all built in functional interfaces. Stream is also an interface but it has more than one abstract method. Hence, it is not a functional interface.
+
+
+
+What does the following code output?
+
+public static void main(String[] args) {
+   var treeset = Stream.generate(() -> 2)
+           .sorted()
+           .collect(TreeSet::new,
+           TreeSet::add,
+           TreeSet::addAll);
+   System.out.println(treeset);
+
+1. []
+2. java.util.treeset$3@4517d9a3
+3. Code does not compile
+4. [2]
+5. Java heap space runs out of memory (ans)
+
+The code generates an infinite stream that cannot be sorted without exceeding the memory limit.
+
+
+
+What does the following code output?
+
+public static void main(String[] args) {
+   Map<Integer, String> map = new TreeMap<>();
+   BiConsumer<Integer, String> addConsumer = (a, b) -> map.put(a, b);
+   BiConsumer<Integer, String> replaceAll = (a, b) -> map.replaceAll((k, v) -> v.concat(b).concat(a.toString()));
+   BiConsumer<Integer, String> putIfAbsent = (a, b) -> map.putIfAbsent(a, b);
+   addConsumer.andThen(replaceAll).accept(1, "one");
+   addConsumer.accept(2, null);
+   putIfAbsent.andThen(replaceAll).accept(2, "2");
+   System.out.println(map);
+}
+
+
+1. {1=oneone1, 2=22}
+2. {1=oneone122, 2=222} (ans)
+3. {1=oneone1, 2=222}
+4. Code does not compile.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

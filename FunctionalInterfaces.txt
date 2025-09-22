@@ -1,0 +1,238 @@
+Select all the valid implementations of functional interfaces.
+
+
+@FunctionalInterface
+interface Interface1 {
+   void print();
+   int hashCode();
+}
+
+interface Interface2 {
+   default void print() {
+       System.out.println("printing");
+   }
+   abstract void printAbstract();
+}
+
+@FunctionalInterface
+interface Interface3 {
+   abstract String toString();
+   default void doSomething(){}
+}
+
+@FunctionalInterface
+interface Interface4 {
+   int equals();
+   protected boolean equals(Object o);
+}
+
+@FunctionalInterface
+interface Interface5 extends Interface4{
+   String toString();
+   int hashCode();
+   boolean equals();
+}
+
+
+a. Interface 1(ans)
+b. Interface 3
+c. Interface 4
+d. Interface 2(ans)
+
+1 is a valid interface as the print() method is its single abstract method and the hashCode() method is a public method found in Object class.
+
+2 is a valid method as functional interfaces can contain default or static methods.
+
+3 is invalid as it has no singular abstract method except for the toString() method which is inherited from Object class and does not count.
+
+4 is invalid as it uses the ‘protected’ access modifier in equals method which was inherited from Object class and can only have ‘public’ access.
+
+5 is also invalid as the equals() method has a missing parameter.
+
+
+
+Select all the target types can be replaced in the blanks sequentially? 
+
+public void function() {
+   ___________ value1 = (string1, string2) -> string1.contains(string2);
+   ___________ value2 = (string1, string2) -> string1.toUpperCase().concat(string2).toLowerCase();
+   ___________ value3 = String::isBlank; 
+}
+
+a.BiPredicate, BiFunction, Predicate
+b. BiPredicate, BiFunction, Predicate<String> (ans)
+c. BiFunction<String, String, Boolean>, BinaryOperator<String>, Consumer<String>(ans)
+d. BiFunction<String, CharSequence>, BiFunction, Predicate<CharSequence>
+
+value1 accepts 2 String params and return a Boolean so, we can use BiFunction<String, String, Boolean> or BiPredicate. value2 accepts 2 String params and returns a String.
+
+As all of its types are the same we can use a BinaryOperator or BiFunction which is a superclass of BinaryOperator. value3 returns a Boolean so we can use Predicate<String>.
+
+We need to specify the generic in the Predicate or else we cannot call the function isBlank() as the compiler does not know the type of the parameter. We can also use Consumer<String> as the method is performing an operation called isBlank() and does not necessarily return anything.
+
+
+Select all the true statements
+a. The get() method of Supplier does not take any input.(ans)
+b. The single abstract method of Consumer is void apply(T t).
+c. UnaryOperator is a subclass of the Function interface.
+d. he return type of BinaryOperator must be the same as the type of its parameters.(ans)
+
+Overall explanation
+1 is true as UnaryOperator extends the Function interface. However, Function can accept two parameters of different kinds but UnaryOperator requires its parameter to be of the same kind. 2 is true as the get() method is used to produce a new value without any input. 3 is false as the single abstract method of Consumer is void accept(T t). 4 is true as BinaryOperator returns the same type as its arguments.
+
+
+Select all the statementst that are true
+a. lambdas can be passed as a method argument to a parameter expecting a functional interface instance.
+
+b. lambdas can only access final method parameters.
+
+c. lambdas can only access final method parameters. The ‘and()’ and ‘negate()’ methods of Predicate take a parameter of Predicate. (ans)
+
+d. A constructor references is a method reference that instantiates classes
+
+1 is false as lambdas can access final or effectively final method parameters. 2 is false as the ‘negate()’ method takes in no parameters at all. 3 is true as lambdas can function that way and reduce the code complexity in the process. A constructor reference uses the new keyword to instantiate classes
+
+
+Select all statements that are true
+a. Comparator and Comparable belong to java.lang package.
+b. Type erasure makes your code compatible with older versions of Java.(ans)
+c. Type erasure is the process of enforcing type constraints at run time.
+d. Comparable can be declared as a lambda function as it is a functional interface.
+
+1 is false as Comparator belongs to java.util while Comparable belongs to java.lang. 2 is false as Comparable cannot be declared with a lambda function like Comparator. 3 is false as type erasure is the process of enforcing type constraints at compile time. 4 is true as older versions of Java did not contain generics and type erasure makes sure your code can be compatible with them.
+
+
+
+
+Which of theses is not a functional interface?
+a. Consumer
+b. Supplier
+C. Stream(ans)
+d. BinaryOperator<T>
+e. Callable
+
+
+Which two lines in the code will not compile? (choose two)
+class Main {
+   static int count = 0;
+   void main(int a, int c) {
+       c = 5;
+       Predicate<Integer> p1 = (var b, Integer count) -> {
+           count = a; // Line 1
+           System.out.println(count); // Line 2
+           return b.equals(c); // Line 3
+       };
+       Predicate p2 = p1.or((var i, var j, var k) -> { // Line 4
+           i = j = k = count; // Line 5
+           return i == count; // Line 6
+       });
+   }
+   static {
+       count = 5;
+   }
+}
+
+a. Line 1
+b. Line 2
+c. Line 3 (ans)
+d. Line 4
+e. Line 5 (ans)
+f. Line 6
+
+Overall explanation
+1, 2 will compile as the lambda parameter ‘count’ and method parameter ‘a’ can both be accessed from the lambda.
+3 will not compile as ‘c’ is not effectively final as it has been reassigned to 5 and hence, cannot be accessed from the lambda. 
+Line 4 will also compile as it is possible to use ‘var’ keyword for lambda parameters.
+5 will not compile as we have not explicitly stated the type of the variable ‘i’, ‘j’, ‘k’ and hence cannot assign them to int.
+
+
+
+What is the output of the following code fragment?
+
+public static void main(String[] args) {
+   Supplier<Stream<Long>> w= () -> LongStream.rangeClosed(1, 5).boxed();
+   Consumer<Stream<Long>> x = (stream) -> stream.flatMapToInt(value -> IntStream.of(value.intValue())).count();
+   x.accept(w.get()); // Line 1
+   Function<Stream<Long>, Stream<Byte>> y = (a) -> a.map(value -> value.byteValue());
+   Function<Stream<Byte>, List<Byte>>  z = (a) -> a.skip(3).limit(1).collect(Collectors.toList());
+   var function = y.andThen(z);
+   var result = function.apply(w.get());
+   System.out.println(result);
+}
+
+
+a.Code does not compile.
+b. [3]
+c. []
+d. [4] (ans)
+e. Code throws an IllegalStateException as stream has already been used in Line 1.
+
+Overall explanation
+1 is incorrect as the syntax in the code is correct.
+2 is incorrect as the get() method of Supplier returns a different object every time it is called so the stream used in Line 1 is never again operated on. The stream produced by the supplier is operated on by y and z. ‘y’ transforms the long to byte value and ‘z’ skips the first 3 elements of the stream and only allows 1 element in the resulting list which results in option 4. 
+
+
+
+Select correct implementations of Method references
+
+WareHouse.java
+interface Company  {
+   boolean hasGoods();
+   boolean doesNotHaveGoods();
+}
+public class WareHouse implements Company {
+   @Override
+   public boolean hasGoods() {
+       return false;
+   }
+   public static void order()  {
+       Company x = new WareHouse()::hasGoods;
+   }
+}
+
+
+
+WareHouse.java
+​​@FunctionalInterface
+interface Company  {
+   StringBuilder hasGoods(String x);
+}
+public class WareHouse{
+   public static void order()  {
+       Company x = StringBuilder::new;
+       System.out.println(x.hasGoods("apple"));
+   }
+}(ans)
+
+
+
+Main.java
+
+interface Generator {
+   double generateRandomNumber();
+}
+public class Main {
+   public static void order()  {
+       Generator x = Math::random;
+     System.out.println(x.generateRandomNumber());
+   }
+}(ans)
+
+
+@FunctionalInterface
+interface Company  {
+   StringBuilder hasGoods(String x);
+}
+public class WareHouse{
+   public static void order()  {
+       var x = StringBuilder::new;
+       System.out.println(x.hasGoods("apple"));
+   }
+}
+
+
+Overall explanation
+1 is not a correct implementation as Company is not a functional interface. It has more than one abstract method.
+2 is a correct implementation as company is a functional interface and a method reference can be applied on it.
+3 is not a correct implementation as the result of applied method reference cannot be a assigned to a ‘var’. It requires an explicit target type.
+4 is a correct implementation as we are implementing the static method random() of java.lang.Math class for the abstract method of Generator.

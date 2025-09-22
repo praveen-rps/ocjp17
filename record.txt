@@ -1,0 +1,50 @@
+choose the correct syntax:
+
+public record Author<T>(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+ 
+   public static <T> void print(T t) {
+       System.out.println(t);
+   }
+}
+
+
+public record T Author(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+}
+
+
+public record <T> Author(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+} 
+
+public record Author(T name) {
+   public Author(T name) {
+       this.name = name;
+       System.out.println(name());
+   }
+}
+
+Overall explanation
+1 is incorrect as the <T> symbol should be declared after the record name like Author<T>.
+
+2 is incorrect as it is missing the <T> symbol too.
+
+3 is correct as the diamond operator is placed after the record name. Moreover, records can have static methods and variables too.
+
+4 is incorrect as one cannot declare the record return type.
+
+
+
+
+
+
