@@ -1,0 +1,122 @@
+Select all the true statements regarding the given code fragment.
+
+public static void main(String[] args) throws IOException {
+   String root = "/root";
+   Path path = Path.of(root, "dirA");
+   BasicFileAttributeView view = Files.getFileAttributeView(path,
+           BasicFileAttributeView.class);
+   var attributes = Files.readAttributes(path, BasicFileAttributes.class);
+   view.setTimes(FileTime.from(Instant.parse("2022-12-04T10:15:30.00Z")),
+           null,
+           null); // Line 1
+   System.out.println(attributes.isDirectory()); // Line 2
+}	
+
+
+1. Code throws RuntimeException
+2. Line 2 is never printed.
+3. Code does not compile.
+4. Line 1 sets ‘createTime’ attribute to null.
+5. Line 1 sets ‘lastModifiedTime’ attribute to 2022-12-04T10:15:30.00Z.(ans)
+
+Overall explanation
+The code compiles and runs without any error. So, 1 and 2 can be ruled out.  The setTimes() method only sets the value of the provided parameter. If the value of the parameter is null, its corresponding attribute remains unchanged. Hence, 3 is true and 4 is false. 5 is also false as line 2 is printed and returns true.
+
+
+
+
+Suppose, dirA is a directory under ‘/root’ that contains two files nano.java and nano.txt. What does the following code fragment output?
+
+public static void main(String[] args) throws IOException {
+   String root = "/root";
+   Path path = Path.of(root, "dirA");
+   Files.walk(path,0)
+           .forEach(n -> System.out.print(n + “ “));
+}
+
+
+1. Code throws RuntimeException
+2. Code does not output anything.
+3. /root/dirA /root/dirA/nano.txt /root/dirA/nano.java
+4. /dirA
+5. /root/dirA (ans)
+
+The code runs without exception. So, 2 can be ruled out. Although we have specified the maxDepth to be 0 in Files.walk(), the starting path i.e. /root/dirA is returned in the stream. The starting path will be an absolute path. Hence, 3 is true.
+
+
+
+
+Assume we have both file1.txt and file3.txt in the specified java folder. Select all the statements that are true for the given code fragment.
+
+public class FileOperations {
+   static void copyStream(FileReader in, FileWriter out) throws IOException {
+       var charBuff = new char[1024];
+       int returnedValue;
+       while ((returnedValue = in.read(charBuff, 0, 0)) > 0) {
+           out.write(charBuff, 0, returnedValue); // Line w1
+           out.flush();
+       }
+   }
+   public static void main(String[] args) throws IOException {
+       FileReader fr = new FileReader("/root/java/file1.txt");
+       FileWriter fw = new FileWriter("/root/java/file3.txt");
+       copyStream(fr, fw);
+   }
+}
+1. Line w1 is executed at least once.
+2. After the code is run, the old file3.txt remains as it was and is not overwritten.
+3. Code throws an exception.
+4. After the code is run, the old file3.txt is overwritten in the ‘java’ folder.(ans)
+5. Line w1 is never executed. (ans)
+6. After the code is run, there is no file3.txt in the ‘java’ folder.
+
+The code runs without an exception so, option 6 can be ruled out. When we declare an instance of FileWriter, a new file3.txt replaces the old file3.txt in the java folder. So, 1 and 3 are incorrect while 2 is true. As, we have used 0 in place of the ‘len’ parameter of read() method, the return value of the method will be 0 and hence, line w1 is never executed which makes 4 incorrect and 5 correct.
+
+
+
+Given the directory structure for “root/test”,
+
+|---sourcedir
+	|---file1.txt
+|---symbdir
+symbdir is a symbolic link pointing to sourcedir. Select all the statements true for the given code fragment:
+
+public static void main(String[] args) throws IOException {
+   String root = "/root/test";
+   Files.copy(Paths.get(root, "symbdir"), Paths.get(root, "targetdir"));
+}
+
+1. a new folder ‘targetdir’ is created that contains exactly 1 file.
+2. Code throws RuntimeException
+3. Code does not compile.
+4. a new folder ‘targetdir’ is created that is empty. (ans)
+
+Code compiles and runs without error. Hence, 1 and 2 can be ruled out. We can use symbolic links for copy() methods, where the target of the symbolic link will be copied to the specified destination. However, the files inside the directory is not copied. Hence, 3 is false and 4 is true.
+
+
+
+Select all the lines that do not compile in the given code fragment.
+
+public static void main(String[] args) {
+   Console console = System.console(); // Line 1
+   String input = console.readLine("Provide an input"); // Line 2
+   Writer writer = console.writer(); // Line 3
+   console.printf("Your input is "); // Line 4
+   writer.print(input); // Line 5
+   Character[] password = console.readPassword("Provide a password"); // Line 6
+}
+
+1. line 4
+2. line 3
+3. line 5 (ans)
+4. line 2
+5. line 6 (ans)
+
+
+line 1 compiles as it is the correct way to access Console. line 2 is also a correct way to read user input. writer() method of Console returns PrintWriter which inherits from Writer. Hence, 3 is also correct. 4 also prints a formatted string to the output. 5 does not compile as PrintWriter has print() method but not Writer class. 6 does not compile as readPassword() returns an array of primitive char type and not its corresponding wrapper class.
+
+
+
+
+
+
